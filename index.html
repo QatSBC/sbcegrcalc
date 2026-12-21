@@ -1,0 +1,3289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SBC EGR CALC</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SBC EGR CALC">
+<meta name="theme-color" content="#004292">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
+<script src="gate.js"></script>
+<style>
+
+/* PUT FUTURE ADDITIONS HERE
+-
+*/
+
+  body { 
+    font-family: "Lato", sans-serif; 
+    margin: 0; 
+    transition: color 0.3s;
+  }
+
+  /* THEME DEFAULTS */
+  body.light { background: #fff; color: #000; }
+  body.dark  { background: #000; color: #fff; }
+
+  /* SIDE NAV */
+  .sidenav {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 1000;
+    overflow-x: hidden;
+    transition: 0.3s;
+    padding-top: 60px;
+  }
+
+  body.light .sidenav { background: #00BCE2; }
+  body.dark  .sidenav { background: #004292; color: #fff; }
+
+  /* Sidenav header (toggle + close button) */
+  .sidenav-header {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 15px;
+    border-bottom: 1px solid;
+    box-sizing: border-box;
+    z-index: 2;
+  }
+
+  .sidenav-header .theme-toggle {
+    width: 36px; height: 36px;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    background: inherit;
+    color: inherit;
+  }
+
+  body.light .sidenav-header .theme-toggle {
+    border-color: rgba(0,0,0,0.2);
+  }
+  body.light .sidenav-header .theme-toggle:hover { background: #00295B; }
+
+  body.dark .sidenav-header .theme-toggle {
+    border-color: rgba(255,255,255,0.12);
+  }
+  body.dark  .sidenav-header .theme-toggle:hover { background: #00D7FF; }
+
+  .sidenav .closebtn { font-size: 28px; cursor: pointer; }
+
+  /* Sidenav links */
+  .sidenav a {
+    padding: 12px 16px;
+    font-size: 18px;
+    text-decoration: none;
+    display: block;
+    transition: 0.2s;
+  }
+
+  body.light .sidenav a { color: #000 !important; }
+  body.dark  .sidenav a { color: #fff !important; }
+
+  /* SAME active style for both light and dark */
+  body.light .sidenav a.active,
+  body.dark .sidenav a.active {
+    background: #0053B8 !important;
+    color: #ffb400 !important;
+  }
+
+  /* Light theme tables (default solid rows) */
+  body.light th, body.light td {
+    border-color: #000;
+    background: #00D7FF;
+    color: #000;
+  }
+
+  /* Dark theme tables (default solid rows) */
+  body.dark th, body.dark td {
+    border-color: #666;
+    background: #00295B;
+    color: #fff;
+  }
+
+  body.light td output {
+    background-color: #0053B8;
+    color: #fff;
+  }
+
+  body.dark td output {
+    background-color: #1981FF;
+    color: #000;
+  }
+  
+  body.light td input,
+  body.light td select {
+    background-color: #00295B;
+    color: #fff;
+  }
+
+  body.dark td input,
+  body.dark td select {
+    background-color: #00D7FF;
+    color: #000;
+  }
+
+  /* Alternating row shading via .displayDataTables */
+  body.light .displayDataTables tbody tr:nth-child(odd) td {
+    background-color: #00D7FF !important;
+  }
+
+  body.dark .displayDataTables tbody tr:nth-child(odd) td {
+    background-color: #00295B !important;
+  }
+  
+  body.light .displayDataTables tbody tr:nth-child(even) td {
+    background-color: #1981FF !important;
+  }
+
+  body.dark .displayDataTables tbody tr:nth-child(even) td {
+    background-color: #0053B8 !important;
+  }
+  
+  /* Change the Table title and the headers to different colors */
+  body.light tr:nth-child(even) th {
+    background-color: #00AFD2 !important;
+  }
+  
+  body.light tr:nth-child(odd) th {
+    background-color: #0085C0 !important;
+  }
+  
+  body.dark tr:nth-child(even) th {
+    background-color: #0062A4 !important;
+  }
+  
+  body.dark tr:nth-child(odd) th {
+    background-color: #0D005C !important;
+  }
+
+  /* MAIN */
+  #main {
+    transition: margin-left .3s;
+    padding: 16px;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-top: 56px; /* space for fixed Menu button */
+  }
+
+  /* TABLES */
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+    margin: 0px;
+    transition: color 0.3s, border-color 0.3s;
+  }
+
+  th, td {
+    padding: 6px 8px;
+    border: 1px solid;
+    word-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal;
+  }
+
+  td input, td select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 4px;
+  }
+
+  .table-container { 
+    overflow-x: auto; 
+    overflow-y: auto;
+    max-height: calc(100vh - 120px); /* NEW: Creates scrollable area */
+    position: relative;
+  }
+
+  /* First header row sticky, stacked above second row */
+  .table-container thead tr:nth-child(1) th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border: 1px solid;
+  }
+
+  .table-container thead tr:nth-child(2) th {
+    position: sticky;
+    top: 28px;
+    z-index: 9;
+    border: 1px solid;
+  }
+
+  /* Light theme sticky headers */
+  body.light .table-container thead tr:nth-child(1) th {
+    background-color: #0085C0 !important;
+    border-color: #000;
+  }
+
+  body.light .table-container thead tr:nth-child(2) th {
+    background-color: #00AFD2 !important;
+    border-color: #000;
+  }
+
+  /* Dark theme sticky headers */
+  body.dark .table-container thead tr:nth-child(1) th {
+    background-color: #0D005C !important;
+    border-color: #666;
+  }
+
+  body.dark .table-container thead tr:nth-child(2) th {
+    background-color: #0062A4 !important;
+    border-color: #666;
+  }
+
+  .input-with-unit { display:flex; align-items:center; }
+  .input-with-unit input { flex:1; }
+  .unit { margin-left:6px; white-space:nowrap; }
+  .col-divider { border-right: 2px solid; }
+
+  /* Output cells - stretch full cell */
+  td output {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 1.5em;  /* ensures visible height even when empty */
+    padding: 4px 6px;
+    box-sizing: border-box;
+  }
+
+  /* small screens */
+  @media (max-width:600px) {
+    .sidenav a { font-size:16px; padding:10px 14px; }
+    td { padding:4px 6px; white-space:normal; }
+    #main h1 { font-size:22px; }
+    #main h2 { font-size:18px; }
+  }
+  
+  /* CALC 11 wider table */
+  #calc11 .table-container table {
+    width: 200%;
+    min-width: 1200px;
+    border-collapse: collapse;
+  }
+  
+  /* CALC 13 wider table */
+  #calc13 .table-container table {
+    /*width: 150%;*/
+    min-width: 800px;
+    border-collapse: collapse;
+  }
+
+  /* Fixed Menu button */
+  #menuButton {
+    position: fixed;
+    top: 0;
+    left: 0;               /* JS will update this */
+    width: 100%;          /* full width across screen */
+    font-size: 20px;
+    cursor: pointer;
+    background: inherit;   /* matches theme */
+    color: inherit;
+    padding: 10px 16px;
+    z-index: 100;         /* above main content */
+    border: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: left 0.3s; /* smooth slide horizontally */
+  }
+</style>
+</head>
+<body>
+
+<!-- MENU BUTTON (fixed at top left, always visible) -->
+<span id="menuButton" onclick="openNav()">&#9776; Menu</span>
+
+<!-- SIDE NAV -->
+<div id="mySidenav" class="sidenav">
+    <div class="sidenav-header">
+      <button id="themeToggle" class="theme-toggle">☀️</button>
+      <span class="closebtn" onclick="closeNav()">&times;</span>
+    </div>
+    <h2 style="margin-left:10px;">Calculations</h2>
+    <a href="javascript:void(0)" onclick="showCalc('calc1')" class="active">Extrusion</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc2')">Armor</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc3')">Void Fill</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc4')">Bouyancy</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc5')">Conductor</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc6')">Braid</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc14')">Reel</a>
+    <hr>
+    <h2 style="margin-left:10px;">Tables</h2>
+    <a href="javascript:void(0)" onclick="showCalc('calc7')">Plastics Table</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc8')">Tape Table</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc9')">Braider Tables</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc10')">Fiberglass Table</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc11')">Fiber Optics Table</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc12')">Armor Table</a>
+    <a href="javascript:void(0)" onclick="showCalc('calc13')">Stranded Copper Table</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main">
+    <!-- CALC 1: EXTRUSION -->
+    <div id="calc1" class="calc-section">
+        <h1 class="calcHeader" style="cursor:pointer;">Calculations</h1>
+
+        <!-- SG slider (only appears for SG ranges) -->
+        <div id="sgSliderContainer" style="display:none; margin-bottom:12px;">
+        <label for="sgSlider">Select SG value:</label>
+        <input type="range" id="sgSlider" step="0.01" style="width:60%;">
+        <span id="sgSliderValue" style="margin-left:10px;"></span>
+        </div>
+
+        <div class="table-container">
+        <form>
+            <table>
+            <tr>
+              <th colspan="2" style="text-align:center;">Extrusion</th>
+            </tr>
+            <tr>
+                <td style="text-align:right;">Material:</td>
+                <td>
+                <select id="dropdown" style="min-width:150px; width:100%;">
+                    <option value="">-- Select an option --</option>
+                </select>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Number of Groups:</td>
+                <td><input type="number" id="NumOfGroup" value="1"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Number in Group:</td>
+                <td><input type="number" id="NumInGroup" value="1"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">ID:</td>
+                <td><input type="number" id="ID" step="0.001"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">OD:</td>
+                <td><input type="number" id="OD" step="0.001"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Angle:</td>
+                <td><input type="number" id="angle" value="0" step="0.1"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Weight:</td>
+                <td><output id="extrusionWeight"></output></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Nom Wall:</td>
+                <td><output id="extrusionNomWall"></output></td>
+            </tr>
+
+            <tr class="calcButtonRow" style="display:none;">
+                <td colspan="2" style="text-align:center;">
+                <button type="button" onclick="myExtrudeFunction()">Calculate</button>
+                </td>
+            </tr>
+            </table>
+        </form>
+        </div>
+    </div>
+
+    <!-- CALC 2: ARMOR -->
+    <div id="calc2" class="calc-section" style="display:none;">
+        <h1 class="calcHeader" style="cursor:pointer;">Calculations</h1>
+
+        <div class="table-container">
+        <form>
+            <table>
+            <tr>
+              <th colspan="4" style="text-align:center;">Armor</th>
+            </tr>
+            <!-- Row 1 -->
+            <tr>
+                <td style="text-align: right;">Armor Type:</td>
+                <td>
+                <select id="dropdownArmor" style="min-width: 50px; width:100%;">
+                    <option value="GEIPS">GEIPS</option>
+                    <option value="GIPS">GIPS</option>
+                </select>
+                </td>
+                <td style="text-align: right;">Core OD:</td>
+                <td><input type="number" id="CoreOD" step="0.001"></td>
+            </tr>
+            <!-- Row 2 -->
+            <tr>
+                <td style="text-align:right;">BS Goal:</td>
+                <td><input type="number" id="GoalBS" step="0.01"></td>
+                <td style="text-align:right;">Safety Factor:</td>
+                <td>
+                <div class="input-with-unit">
+                    <input type="number" id="SF" value="2" step="0.01">
+                    <span class="unit">%</span>
+                </div>
+                </td>
+            </tr>
+            <!-- Row 3 -->
+            <tr>
+                <td colspan="2" style="text-align: center;" class="col-divider">Lay # 1</td>
+                <td colspan="2" style="text-align: center;">Lay # 2</td>
+            </tr>
+            <!-- Row 4 -->
+            <tr>
+                <td style="text-align: right;">L1 Wire OD:</td>
+                <td class="col-divider">
+                <input type="number" id="L1WireOD" step="0.001">
+                </td>
+                <td style="text-align: right;">L2 Wire OD:</td>
+                <td>
+                <input type="number" id="L2WireOD" step="0.001">
+                </td>
+            </tr>
+            <!-- Row 5 -->
+            <tr>
+                <td style="text-align: right;">L1 Comp BS:</td>
+                <td class="col-divider"><output id="L1CompBS"></output></td>
+                <td style="text-align: right;">L2 Comp BS:</td>
+                <td><output id="L2CompBS"></output></td>
+            </tr>
+            <!-- Row 6 -->
+            <tr>
+                <td style="text-align: right;">L1 Lay Length:</td>
+                <td class="col-divider"><input type="number" id="L1LayLength" step="0.001"></td>
+                <td style="text-align: right;">L2 Lay Length:</td>
+                <td><input type="number" id="L2LayLength" step="0.001"></td>
+            </tr>
+
+            <!-- Row 6.5 -->
+            <tr>
+                <td style="text-align: right;">L1 Lay Length:</td>
+                <td class="col-divider"><output id="L1Angle"></output></td>
+                <td style="text-align: right;">L2 Lay Length:</td>
+                <td><output id="L2Angle"></output></td>
+            </tr>
+
+            <!-- Row 7 -->
+            <tr>
+                <td style="text-align: right;">L1 Comp Num:</td>
+                <td class="col-divider"><input type="number" id="L1CompNum" step="1"></td>
+                <td style="text-align: right;">L2 Comp Num:</td>
+                <td><input type="number" id="L2CompNum" step="1"></td>
+            </tr>
+            <!-- Row 8 -->
+            <tr>
+                <td style="text-align: right;">L1 Coverage:</td>
+                <td class="col-divider"><output id="L1Coverage"></output></td>
+                <td style="text-align: right;">L2 Coverage:</td>
+                <td><output id="L2Coverage"></output></td>
+            </tr>
+            <!-- Row 9 -->
+            <tr>
+                <td style="text-align: right;">L1 BS:</td>
+                <td class="col-divider"><output id="L1BS"></output></td>
+                <td style="text-align: right;">L2 BS:</td>
+                <td><output id="L2BS"></output></td>
+            </tr>
+            <!-- Row 10 -->
+            <tr>
+                <td style="text-align: right;">L1 Torque Bal:</td>
+                <td class="col-divider"><output id="L1TB"></output></td>
+                <td style="text-align: right;">L2 Torque Bal:</td>
+                <td><output id="L2TB"></output></td>
+            </tr>
+            <!-- Row 11 -->
+            <tr>
+                <td style="text-align: right;">Torque Bal:</td>
+                <td><output id="TB"></output></td>
+                <td style="text-align: right;">Torque Diff:</td>
+                <td><output id="TD"></output></td>
+            </tr>
+            <!-- Row 12 -->
+            <tr>
+                <td style="text-align: right;">Full BS:</td>
+                <td><output id="FullBS"></output></td>
+                <td colspan="2" style="text-align: center;">
+                	<span class="calcButtonContainer" style="display:none;">
+                      <button type="button" onclick="myArmorFunction()">Calculate</button>
+                    </span>
+                </td>
+            </tr>
+            </table>
+        </form>
+        </div>
+    </div>
+
+    <!-- CALC 3: VOID FILL -->
+    <div id="calc3" class="calc-section" style="display:none;">
+        <h1 class="calcHeader" style="cursor:pointer;">Calculations</h1>
+
+        <!-- SG slider -->
+        <div id="sgSliderContainer3" style="display:none; margin-bottom:12px;">
+            <label for="sgSlider3">Select SG value:</label>
+            <input type="range" id="sgSlider3" step="0.01" style="width:60%;">
+            <span id="sgSliderValue3" style="margin-left:10px;"></span>
+        </div>
+
+        <div class="table-container">
+            <form>
+            <table>
+            <tr>
+              <th colspan="4" style="text-align:center;">Void Fill</th>
+            </tr>
+                <tr>
+                  <td style="text-align:right;">Material:</td>
+                  <td>
+                      <select id="dropdown3" style="min-width:150px; width:100%;">
+                      <option value="">-- Select an option --</option>
+                      </select>
+                  </td>
+                  <td style="text-align:right;">Mat SG:</td>
+				  <td><output id="matSG3"></output></td>
+                </tr>
+
+                <tr>
+                  <td style="text-align:right;">Number of Groups:</td>
+                  <td><input type="number" id="NumOfGroup3" value="1"></td>
+                  <td style="text-align:right;">Number in Group:</td>
+                  <td><input type="number" id="NumInGroup3" value="1"></td>
+                </tr>
+                
+                <tr>
+                  <td style="text-align:right;">Final OD:</td>
+                  <td><input type="number" id="FOD" step="0.001"></td>
+                  <td style="text-align:right;">Angle:</td>
+                  <td><input type="number" id="fullAngle" step="0.001" value="0"></td>
+                </tr>
+
+                <tr>
+                  <td style="text-align:Center;">Comp #</td>
+                  <td style="text-align:Center;">Comp OD</td>
+                  <td style="text-align:Center;"># of Comp</td>
+                  <td style="text-align:Center;">Angle</td>
+                </tr>
+
+                <tr>
+                  <td style="text-align:right;">Comp 1:</td>
+                  <td><input type="number" id="C1OD" step="0.001"></td>
+                  <td><input type="number" id="C1Num"></td>
+                  <td><input type="number" id="C1Angle" step="0.001" value="0"></td>
+                </tr>
+                
+                <tr>
+                  <td style="text-align:right;">Comp 2:</td>
+                  <td><input type="number" id="C2OD" step="0.001"></td>
+                  <td><input type="number" id="C2Num"></td>
+                  <td><input type="number" id="C2Angle" step="0.001" value="0"></td>
+                </tr>
+                
+                <tr>
+                  <td style="text-align:right;">Comp 3:</td>
+                  <td><input type="number" id="C3OD" step="0.001" value="0"></td>
+                  <td><input type="number" id="C3Num" value="0"></td>
+                  <td><input type="number" id="C3Angle" step="0.001" value="0"></td>
+                </tr>
+                
+                <tr>
+                  <td style="text-align:right;">Comp 4:</td>
+                  <td><input type="number" id="C4OD" step="0.001" value="0"></td>
+                  <td><input type="number" id="C4Num" value="0"></td>
+                  <td><input type="number" id="C4Angle" step="0.001" value="0"></td>
+                </tr>
+
+                <tr>
+                  <td style="text-align:right;">Weight:</td>
+                  <td><output id="extrusionWeight3"></output></td>
+                  <td style="text-align:right;">Nom Wall:</td>
+                  <td><output id="extrusionNomWall3"></output></td>
+                </tr>
+
+                <tr class="calcButtonRow" style="display:none;">
+                	<td colspan="4" style="text-align:center;">
+                    <button type="button" onclick="myPressureExtrudeFunction()">Calculate</button>
+                </td>
+                </tr>
+            </table>
+            </form>
+        </div>
+    </div>
+    
+        <!-- CALC 4: BOUYANCY -->
+    <div id="calc4" class="calc-section" style="display:none;">
+      <h1 class="calcHeader" style="cursor:pointer;">Calculations</h1>
+
+      <!-- SG slider (only appears for SG ranges) -->
+      <div id="sgSliderContainer4" style="display:none; margin-bottom:12px;">
+          <label for="sgSlider4">Select SG value:</label>
+          <input type="range" id="sgSlider4" step="0.01" style="width:60%;">
+          <span id="sgSliderValue4" style="margin-left:10px;"></span>
+      </div>
+
+      <div class="table-container">
+          <form>
+          <table>
+            <tr>
+              <th colspan="2" style="text-align:center;">Bouyancy</th>
+            </tr>
+              <tr>
+                  <td style="text-align:right;">Core OD:</td>
+                  <td><input type="number" id="BCoreOD"></td>
+              </tr>
+
+              <tr>
+                  <td style="text-align:right;">Final OD:</td>
+                  <td><input type="number" id="BFinalOD"></td>
+              </tr>
+
+              <tr>
+                  <td style="text-align:right;">Weight of Core:</td>
+                  <td><input type="number" id="BCoreWeight"></td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Material:</td>
+                  <td>
+                      <select id="dropdown4" style="min-width:150px; width:100%;">
+                          <option value="">TPE 5280/5490</option>
+                      </select>
+                  </td>
+              </tr>
+
+              <tr>
+                <td style="text-align:right;">Weight in air:</td>
+                <td><output id="BAirWeight"></output></td>
+              </tr>
+
+              <tr>
+                <td style="text-align:right;">Weight in Sea:</td>
+                <td><output id="BSWWeight"></output></td>
+              </tr>
+              
+              <tr>
+                <td style="text-align:right;">Weight in Fresh:</td>
+                <td><output id="BFWWeight"></output></td>
+              </tr>
+              
+              <tr>
+                <td style="text-align:right;">Density:</td>
+                <td><output id="BDensity"></output></td>
+              </tr>
+              
+              <tr>
+                <td style="text-align:right;">SG:</td>
+                <td><output id="BSG"></output></td>
+              </tr>
+              
+              <tr>
+                <td style="text-align:right;">SG Seawater:</td>
+                <td><output id="BSGSW"></output></td>
+              </tr>
+
+              <tr class="calcButtonRow" style="display:none;">
+                  <td colspan="2" style="text-align:center;">
+                  <button type="button" onclick="myBouyancyFunction()">Calculate</button>
+              </td>
+              </tr>
+          </table>
+          </form>
+      </div>
+
+      <!-- This section for Bouyancy 2-->
+      <div style="height:20px;"></div>
+
+      <!-- SG slider (only appears for SG ranges) -->
+      <div id="sgSliderContainer42" style="display:none; margin-bottom:12px;">
+          <label for="sgSlider42">Select SG value:</label>
+          <input type="range" id="sgSlider42" step="0.01" style="width:60%;">
+          <span id="sgSliderValue42" style="margin-left:10px;"></span>
+      </div>
+
+      <div class="table-container">
+          <form>
+          <table>
+            <tr>
+              <th colspan="2" style="text-align:center;">Bouyancy 2</th>
+            </tr>
+              <tr>
+                  <td style="text-align:right;">Core OD:</td>
+                  <td><input type="number" id="BCoreOD2"></td>
+              </tr>
+
+              <tr>
+                  <td style="text-align:right;">Weight of Core:</td>
+                  <td><input type="number" id="BCoreWeight2"></td>
+              </tr>
+
+              <tr>
+                  <td style="text-align:right;">Desired Weight in Sea Water:</td>
+                  <td><input type="number" id="BDesiredWeight2"></td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Material:</td>
+                  <td>
+                      <select id="dropdown42" style="min-width:150px; width:100%;">
+                          <option value="">TPE 5280/5490</option>
+                      </select>
+                  </td>
+              </tr>
+
+              <tr>
+                <td style="text-align:right;">Final OD:</td>
+                <td><output id="BFinalOD2"></output></td>
+              </tr>
+
+              <tr>
+                <td style="text-align:right;">Weight in air:</td>
+                <td><output id="BAirWeight2"></output></td>
+              </tr>
+              
+              <tr>
+                <td style="text-align:right;">Weight in Fresh:</td>
+                <td><output id="BFWWeight2"></output></td>
+              </tr>
+              
+              <tr>
+                <td style="text-align:right;">Density:</td>
+                <td><output id="BDensity2"></output></td>
+              </tr>
+              
+              <tr>
+                <td style="text-align:right;">SG:</td>
+                <td><output id="BSG2"></output></td>
+              </tr>
+              
+              <tr>
+                <td style="text-align:right;">SG Seawater:</td>
+                <td><output id="BSGSW2"></output></td>
+              </tr>
+
+              <tr class="calcButtonRow" style="display:none;">
+                  <td colspan="2" style="text-align:center;">
+                  <button type="button" onclick="myBouyancyFunction2()">Calculate</button>
+              </td>
+              </tr>
+          </table>
+          </form>
+      </div>
+    </div>
+        
+    <!-- CALC 5: CONDUCTOR -->
+    <div id="calc5" class="calc-section" style="display:none;">
+    	<h1 class="calcHeader" style="cursor:pointer;">Calculations</h1>
+
+        <div class="table-container">
+          <form>
+              <table>
+              <tr>
+                <th colspan="2" style="text-align:center;">Conductor</th>
+              </tr>
+              <tr>
+                  <td style="text-align:right;">Voltage:</td>
+                  <td><input type="number" id="condVolt"></td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Conductor:</td>
+                  <td>
+                  <select id="conductorDropdown" style="min-width:150px; width:100%;">
+                      <option value="">-- Select an option --</option>
+                  </select>
+                  </td>
+              </tr>
+
+              <tr>
+                  <td style="text-align:right;">Number of Groups:</td>
+                  <td><input type="number" id="condNumOfGroup" value="1"></td>
+              </tr>
+
+              <tr>
+                  <td style="text-align:right;">Number in Group:</td>
+                  <td><input type="number" id="condNumInGroup" value="1"></td>
+              </tr>
+
+              <tr>
+                  <td style="text-align:right;">Nom Wall:</td>
+                  <td><input type="number" id="condNomWall" step="0.001"></td>
+              </tr>
+
+              <tr>
+                  <td style="text-align:right;">Angle:</td>
+                  <td><input type="number" id="condAngle1" value="0" step="0.1"></td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Angle 2:</td>
+                  <td><input type="number" id="condAngle2" value="0" step="0.1"></td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Voltage Stress:</td>
+                  <td><output id="condVoltStress"></output></td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Resistance:</td>
+                  <td><output id="condResist"></output></td>
+              </tr>
+
+              <tr>
+                  <td style="text-align:right;">Weight:</td>
+                  <td><output id="condWeight"></output></td>
+              </tr>
+
+              <tr>
+                  <td style="text-align:right;">Full OD:</td>
+                  <td><output id="condFullOD"></output></td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Plastic:</td>
+                  <td>
+                  <select id="condPlasticDropdown" style="min-width:150px; width:100%;">
+                      <option value="">-- Select an option --</option>
+                  </select>
+                  </td>
+              </tr>
+              
+              <tr>
+                  <td colspan="2" style="text-align:center;">Unshielded</td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Impedance:</td>
+                  <td><output id="condUnShieldedImp"></output></td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Capacitance:</td>
+                  <td><output id="condUnShieldedCap"></output></td>
+              </tr>
+              
+              <tr>
+                  <td colspan="2" style="text-align:center;">Shielded</td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Impedance:</td>
+                  <td><output id="condShieldedImp"></output></td>
+              </tr>
+              
+              <tr>
+                  <td style="text-align:right;">Capacitance:</td>
+                  <td><output id="condShieldedCap"></output></td>
+              </tr>
+
+              <tr class="calcButtonRow" style="display:none;">
+                  <td colspan="2" style="text-align:center;">
+                    <button type="button" onclick="myConductorFunction(); myConductorPlasticFunction();">
+                        Calculate
+                    </button>
+                  </td>
+              </tr>
+              </table>
+          </form>
+        </div>
+    </div>
+    
+    <!-- CALC 6: BRAID -->
+    <div id="calc6" class="calc-section" style="display:none;">
+    	<h1 class="calcHeader" style="cursor:pointer;">Calculations</h1>
+        <h2>Braid</h2>
+
+        <div class="table-container">
+        <form>
+            <table>
+            <tr>
+              <th colspan="2" style="text-align:center;">Braid</th>
+            </tr>
+            <tr>
+                <td style="text-align:right;">Copper or Textile:</td>
+                <td>
+                <select id="braidMatDropdown" style="min-width:150px; width:100%;">
+                    <option value="">-- Select an option --</option>
+                </select>
+                </td>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Core OD:</td>
+                <td><input type="number" id="braidCoreOD"></td>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Braiding Material:</td>
+                <td>
+                <select id="braidMat2Dropdown" style="min-width:150px; width:100%;">
+                    <option value="">-- Select an option --</option>
+                </select>
+                </td>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Strand OD:</td>
+                <td><output id="braidStrandOD"></output></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Braider:</td>
+                <td>
+                <select id="braidTypeDropdown" style="min-width:150px; width:100%;">
+                    <option value="">-- Select an option --</option>
+                </select>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Number of Ends:</td>
+                <td><input type="number" id="braidNumEnds"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">PPI:</td>
+                <td><input type="number" id="braidPPI" step="0.01"></td>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Braid Angle:</td>
+                <td><output id="braidAngle"></output></td>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Braid Weight:</td>
+                <td><output id="braidWeight"></output></td>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Coverage:</td>
+                <td><output id="braidCoverage"></output></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Lay Length:</td>
+                <td><output id="braidLL"></output></td>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Working Load:</td>
+                <td><output id="braidWL"></output></td>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Break Strength:</td>
+                <td><output id="braidBS"></output></td>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Braid DCR:</td>
+                <td><output id="braidDCR"></output></td>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Full OD:</td>
+                <td><output id="braidFullOD"></output></td>
+            </tr>
+
+            <tr class="calcButtonRow" style="display:none;">
+                <td colspan="2" style="text-align:center;">
+                <button type="button" onclick="myBraidFunction()">Calculate</button>
+                </td>
+            </tr>
+            </table>
+        </form>
+        </div>
+    </div>
+    
+    <!-- CALC 7: PLASTICS TABLE --> 
+<div id="calc7" class="calc-section displayDataTables" style="display:none;">
+  <h1>Tables</h1>
+
+  <div class="table-container">
+    <table>
+      <colgroup>
+        <col style="width:46%;">
+        <col style="width:28%;">
+        <col style="width:26%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th colspan="3" style="text-align:center;">Plastics Data</th>
+        </tr>
+        <tr>
+          <th>Material</th>
+          <th>SG</th>
+          <th>E</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>FEP 100</td>          <td>2.17</td>        <td>2.1</td></tr>
+        <tr><td>Foam 0.58</td>        <td>0.585</td>       <td>TBD</td></tr>
+        <tr><td>Foam 0.60</td>        <td>0.6</td>         <td>TBD</td></tr>
+        <tr><td>HDPE DGDK-3479</td>   <td>0.96</td>        <td>2.56</td></tr>
+        <tr><td>HDPE LR-5900-00</td>  <td>0.95</td>        <td>2.32</td></tr>
+        <tr><td>PP SE-012</td>        <td>0.94</td>        <td>2.24</td></tr>
+        <tr><td>HDPP - 1510 PC</td>   <td>0.94</td>        <td>TBD</td></tr>
+        <tr><td>Hytrel 4069</td>      <td>1.14</td>        <td>TBD</td></tr>
+        <tr><td>Hytrel 5556</td>      <td>1.2</td>         <td>TBD</td></tr>
+        <tr><td>LDPE 960000</td>      <td>0.92</td>        <td>2.28</td></tr>
+        <tr><td>LDPE-0588</td>        <td>0.93</td>        <td></td></tr>
+        <tr><td>LDPP SE-191</td>      <td>0.93</td>        <td>TBD</td></tr>
+        <tr><td>Nylon</td>            <td>1.08</td>        <td>2.12</td></tr>
+        <tr><td>PU 58887</td>         <td>1.12</td>        <td>TBD</td></tr>
+        <tr><td>PFA 100</td>          <td>2.17</td>        <td>TBD</td></tr>
+        <tr><td>PVC 15900</td>        <td>1.38</td>        <td>4.5</td></tr>
+        <tr><td>SCPE YR-92126</td>    <td>1.16</td>        <td>TBD</td></tr>
+        <tr><td>Surlyn</td>           <td>0.96</td>        <td>2.3</td></tr>
+        <tr><td>Teflon FEP 100</td>   <td>2.15</td>        <td>2.06</td></tr>
+        <tr><td>Tefzel HT-2181</td>   <td>1.7</td>         <td>2.5</td></tr>
+        <tr><td>TPE 101-80</td>       <td>0.96</td>        <td>2.6</td></tr>
+        <tr><td>TPE 5280/5490</td>    <td>0.89</td>        <td>2.2</td></tr>
+        <tr><td>TPE 782</td>          <td>0.79</td>        <td></td></tr>
+        <tr><td>TPR</td>              <td>0.88 - 1.26</td> <td>2.24</td></tr>
+        <tr><td>TPX</td>              <td>0.84</td>        <td>TBD</td></tr>
+        <tr><td>XLPO</td>             <td>0.94</td>        <td>TBD</td></tr>
+        <tr><td>PU 58219</td>         <td>1.14</td>        <td>TBD</td></tr>
+        <tr><td>PU 90AM9 NAT ZHF</td> <td>1.28</td>        <td></td></tr>
+        <tr><td>Neoprene</td>         <td>1.31</td>        <td></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- CALC 8: TAPE TABLE --> 
+<div id="calc8" class="calc-section displayDataTables" style="display:none;">
+  <h1>Tables</h1>
+
+  <div class="table-container">
+    <table>
+      <colgroup>
+        <col style="width:36%;">
+        <col style="width:22%;">
+        <col style="width:25%;">
+        <col style="width:17%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th colspan="4" style="text-align:center;">Tape Data</th>
+        </tr>
+        <tr>
+          <th>Type</th>
+          <th>P/N</th>
+          <th>Thickness</th>
+          <th>SG</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Adhesive Mylar</td>  <td>6310</td>   <td>0.0015</td>  <td>1.22</td></tr>
+        <tr><td>Aluminum Mylar</td>  <td>1001</td>   <td>0.001</td>   <td>1.93</td></tr>
+        <tr><td>Aluminum Mylar</td>  <td>1069</td>   <td>0.0015</td>  <td>1.67</td></tr>
+        <tr><td>Aluminum Mylar</td>  <td>1047</td>   <td>0.002</td>   <td>1.968</td></tr>
+        <tr><td>Copper Mylar</td>    <td>1099</td>   <td>0.0012</td>  <td>5.13</td></tr>
+        <tr><td>Copper Mylar</td>    <td>1132</td>   <td>0.00162</td> <td>4.16</td></tr>
+        <tr><td>Heat Seal</td>       <td>6110</td>   <td>0.001</td>   <td>1.33</td></tr>
+        <tr><td>Heat Seal</td>       <td>6115</td>   <td>0.0015</td>  <td>1.33</td></tr>
+        <tr><td>Heat Seal</td>       <td>6120</td>   <td>0.002</td>   <td>1.36</td></tr>
+        <tr><td>Heat Seal</td>       <td>WM20PH</td> <td>0.0015</td>  <td>1.33</td></tr>
+        <tr><td>Mylar</td>           <td>WC-92</td>  <td>0.001</td>   <td>1.38</td></tr>
+        <tr><td>PE-Mylar</td>        <td>1230</td>   <td>0.0015</td>  <td>1.067</td></tr>
+        <tr><td>Polypropylene</td>   <td>PB-100</td> <td>0.001</td>   <td>0.91</td></tr>
+        <tr><td>Semi-Conductive</td> <td>S-391</td>  <td>0.003</td>   <td>0.67</td></tr>
+        <tr><td>HS/Mylar</td>        <td>FM100S</td> <td>0.0015</td>  <td>0.94</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- CALC 9: BRAID TABLES --> 
+<div id="calc9" class="calc-section displayDataTables" style="display:none;">
+  <h1>Tables</h1>
+
+  <div class="table-container">
+    <table>
+      <colgroup>
+        <col style="width:24%;"> <!-- Name --> 
+        <col style="width:18%;"> <!-- Type --> 
+        <col style="width:12%;"> <!-- BS --> 
+        <col style="width:17%;"> <!-- Wire OD --> 
+        <col style="width:12%;"> <!-- SG --> 
+        <col style="width:15%;"> <!-- Weight --> 
+      </colgroup>
+      <thead>
+        <tr>
+          <th colspan="6" style="text-align:center;">Braid Material Types</th>
+        </tr>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>BS</th>
+          <th>Wire OD</th>
+          <th>SG</th>
+          <th>Weight</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>AWG 30 B/C</td>           <td>Copper</td>  <td>2.8</td>  <td>0.010</td>  <td>8.89</td> <td></td></tr>
+        <tr><td>AWG 32 B/C</td>           <td>Copper</td>  <td>1.8</td>  <td>0.008</td>  <td>8.89</td> <td></td></tr>
+        <tr><td>AWG 33 B/C</td>           <td>Copper</td>  <td>1</td>    <td>0.007</td>  <td>8.89</td> <td></td></tr>
+        <tr><td>AWG 34 B/C</td>           <td>Copper</td>  <td>1</td>    <td>0.0063</td> <td>8.89</td> <td></td></tr>
+        <tr><td>AWG 36 B/C</td>           <td>Copper</td>  <td>0.69</td> <td>0.005</td>  <td>8.89</td> <td></td></tr>
+        <tr><td>AWG 38 B/C</td>           <td>Copper</td>  <td>0.44</td> <td>0.004</td>  <td>8.89</td> <td></td></tr>
+        <tr><td>Dacron 0.005"</td>        <td>Textile</td> <td></td>     <td>0.005</td>  <td>1.06</td> <td></td></tr>
+        <tr><td>Dacron 1000/ 5THD/4E</td>  <td>Textile</td> <td></td>     <td></td>       <td>1.06</td> <td></td></tr>
+        <tr><td>Dacron 10-DOZ-4CL</td>    <td>Textile</td> <td></td>     <td></td>       <td>1.06</td> <td></td></tr>
+        <tr><td>Dacron 1100/1E</td>       <td>Textile</td> <td></td>     <td>0.065</td>  <td>1.06</td> <td></td></tr>
+        <tr><td>Dacron 1324</td>          <td>Textile</td> <td></td>     <td>0.015</td>  <td>1.06</td> <td>0.106</td></tr>
+        <tr><td>Dacron 330</td>           <td>Textile</td> <td></td>     <td>0.026</td>  <td>1.06</td> <td>0.278</td></tr>
+        <tr><td>Dacron FL-P1500 LS</td>   <td>Textile</td> <td></td>     <td></td>       <td></td>     <td></td></tr>
+        <tr><td>Dacron P1000</td>         <td>Textile</td> <td></td>     <td></td>       <td></td>     <td></td></tr>
+        <tr><td>Kevlar - K29</td>         <td>Textile</td> <td>47</td>   <td>0.018</td>  <td>1.44</td> <td>0.123</td></tr>
+        <tr><td>Kevlar 49-1420-978</td>   <td>Textile</td> <td>47</td>   <td>0.0174</td> <td>1.45</td> <td>0.117</td></tr>
+        <tr><td>Phillystran PS29-B15</td> <td>Textile</td> <td>55</td>   <td>0.0147</td> <td>0.97</td> <td></td></tr>
+        <tr><td>Vectran</td>              <td>Textile</td> <td>55</td>   <td>0.018</td>  <td>1.4</td>  <td>0.13</td></tr>
+        <tr><td>Zylon - Swellcoat</td>    <td>Textile</td> <td>80</td>   <td>0.0147</td> <td>1.54</td> <td>0.107</td></tr>
+        <tr><td>Zylon - Uncoated</td>     <td>Textile</td> <td>85</td>   <td>0.0147</td> <td>1.56</td> <td>0.106</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th colspan="3" style="text-align:center;">Braiders</th>
+        </tr>
+        <tr>
+          <th>Helper</th>
+          <th>Carrie</th>
+          <th>Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>36 - BB Copper</td> <td>36</td> <td>BB Copper</td></tr>
+        <tr><td>24 - Copper</td>    <td>24</td> <td>Copper</td></tr>
+        <tr><td>16 - Copper</td>    <td>16</td> <td>Copper</td></tr>
+        <tr><td>36 - Textile</td>   <td>36</td> <td>Textile</td></tr>
+        <tr><td>32 - Textile</td>   <td>32</td> <td>Textile</td></tr>
+        <tr><td>24 - Textile</td>   <td>24</td> <td>Textile</td></tr>
+        <tr><td>16 - Textile</td>   <td>16</td> <td>Textile</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CALC 10: FIBERGLASS TABLES --> 
+<div id="calc10" class="calc-section displayDataTables" style="display:none;">
+  <h1>Tables</h1>
+
+  <div class="table-container">
+    <table>
+      <colgroup>
+        <col style="width:30%;"> <!-- Cordage No. --> 
+        <col style="width:22%;"> <!-- OD (in) --> 
+        <col style="width:25%;"> <!-- lbs/1000ft --> 
+        <col style="width:23%;"> <!-- Min BS --> 
+      </colgroup>
+      <thead>
+        <tr>
+          <th colspan="4" style="text-align:center;">Fiberglass Data</th>
+        </tr>
+        <tr>
+          <th>Cordage No.</th>
+          <th>OD (in)</th>
+          <th>lbs/1000ft</th>
+          <th>Min BS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>EC9-1-U</td>  <td>0.009</td> <td>0.092</td>  <td>13</td></tr>
+        <tr><td>EC9-2-U</td>  <td>0.025</td> <td>0.476</td>  <td>61</td></tr>
+        <tr><td>EC9-3-U</td>  <td>0.033</td> <td>0.784</td>  <td>95</td></tr>
+        <tr><td>EC9-4-U</td>  <td>0.054</td> <td>1.587</td>  <td>179</td></tr>
+        <tr><td>EC9-5-U</td>  <td>0.077</td> <td>3.268</td>  <td>307</td></tr>
+        <tr><td>EC9-6-U</td>  <td>0.083</td> <td>3.704</td>  <td>357</td></tr>
+        <tr><td>EC9-7-U</td>  <td>0.096</td> <td>5.524</td>  <td>439</td></tr>
+        <tr><td>EC9-8-U</td>  <td>0.119</td> <td>7.932</td>  <td>576</td></tr>
+        <tr><td>EC9-10-U</td> <td>0.149</td> <td>11.494</td> <td>780</td></tr>
+        <tr><td>EC9-1-N</td>  <td>0.011</td> <td>0.103</td>  <td>11</td></tr>
+        <tr><td>EC9-2-N</td>  <td>0.023</td> <td>0.522</td>  <td>51</td></tr>
+        <tr><td>EC9-3-N</td>  <td>0.034</td> <td>0.861</td>  <td>77</td></tr>
+        <tr><td>EC9-4-N</td>  <td>0.062</td> <td>1.727</td>  <td>146</td></tr>
+        <tr><td>EC9-5-N</td>  <td>0.085</td> <td>3.401</td>  <td>228</td></tr>
+        <tr><td>EC9-6-N</td>  <td>0.094</td> <td>3.986</td>  <td>288</td></tr>
+        <tr><td>EC9-7-N</td>  <td>0.114</td> <td>5.454</td>  <td>355</td></tr>
+        <tr><td>EC9-8-N</td>  <td>0.128</td> <td>7.937</td>  <td>461</td></tr>
+        <tr><td>EC9-10-N</td> <td>0.165</td> <td>12.346</td> <td>605</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CALC 11: FIBER OPTICS TABLES --> 
+<div id="calc11" class="calc-section displayDataTables" style="display:none;"> 
+  <h1>Tables</h1>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th colspan="15" style="text-align:center;">Fiber Optics</th>
+        </tr>
+        <tr>
+          <th colspan="2">No. F/O’s</th>
+          <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+          <th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
+          <th>11</th><th>12</th><th>13</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="2">Tube OD</td><td>0.033</td><td>0.046</td><td>0.046</td>
+        	<td>0.052</td><td>0.069</td><td>0.069</td><td>0.072</td><td>0.092</td>
+            <td>0.092</td><td>0.092</td><td>0.094</td><td>0.096</td><td>0.125</td></tr>
+        <tr><td colspan="2">Wall</td><td>0.006</td><td>0.005</td><td>0.005</td>
+        	<td>0.006</td><td>0.008</td><td>0.008</td><td>0.008</td><td>0.008</td>
+            <td>0.008</td><td>0.008</td><td>0.008</td><td>0.008</td><td>0.008</td></tr>
+        <tr><td colspan="2">Tube ID</td><td>0.021</td><td>0.036</td><td>0.040</td>
+        	<td>0.042</td><td>0.053</td><td>0.053</td><td>0.056</td><td>0.076</td>
+            <td>0.076</td><td>0.076</td><td>0.076</td><td>0.078</td><td>0.109</td></tr>
+        <tr><td colspan="2">Yield @ 100 KPSI</td><td>36.44</td><td>52.78</td><td>52.78</td>
+        	<td>90.48</td><td>111.21</td><td>111.21</td><td>124.41</td><td>211.12</td>
+            <td>211.12</td><td>211.12</td><td>216.14</td><td>221.17</td><td>294.05</td></tr>
+        <tr><td colspan="2">Yield @ 120 KPSI</td><td>43.73</td><td>63.33</td><td>63.33</td>
+        	<td>105.56</td><td>133.46</td><td>133.46</td><td>149.29</td><td>253.34</td>
+            <td>253.34</td><td>253.34</td><td>259.37</td><td>265.40</td><td>352.86</td></tr>
+        <tr>
+          <td rowspan="5" style="writing-mode: vertical-rl; transform: rotate(180deg); text-align:center;">
+            Weights (lbs/mft)
+          </td>
+          <td>Glass</td><td>0.02</td><td>0.04</td><td>0.06</td><td>0.09</td><td>0.11</td>
+          <td>0.13</td><td>0.15</td><td>0.17</td><td>0.19</td><td>0.21</td><td>0.23</td>
+          <td>0.26</td><td>0.26</td>
+        </tr>
+        <tr><td>Acrylate</td><td>0.04</td><td>0.04</td><td>0.04</td><td>0.04</td>
+        	<td>0.04</td><td>0.04</td><td>0.04</td><td>0.04</td><td>0.04</td>
+            <td>0.04</td><td>0.04</td><td>0.04</td><td>0.04</td></tr>
+        <tr><td>Filler</td><td>0.16</td><td>0.37</td><td>0.32</td><td>0.49</td>
+        	<td>0.67</td><td>0.86</td><td>1.04</td><td>1.44</td><td>1.45</td>
+            <td>1.42</td><td>1.42</td><td>1.54</td><td>1.47</td></tr>
+        <tr><td>304 SS</td><td>1.25</td><td>1.81</td><td>1.81</td><td>2.07</td>
+        	<td>3.82</td><td>3.82</td><td>4.38</td><td>7.26</td><td>7.26</td>
+            <td>7.26</td><td>7.43</td><td>7.60</td><td>10.11</td></tr>
+        <tr><td>Total</td><td>1.47</td><td>2.26</td><td>2.25</td><td>2.66</td>
+        	<td>4.66</td><td>4.65</td><td>5.43</td><td>8.95</td><td>8.94</td>
+            <td>8.93</td><td>9.18</td><td>9.44</td><td>13.58</td></tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2" style="border-left: none; border-bottom: none;"></td>
+          <td colspan="7" style="text-align:center; white-space: pre;">↑     12″ MBD     ↑</td>
+          <td colspan="6" style="text-align:center; white-space: pre;">↑     14″ MBD     ↑</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- CALC 12: ARMOR TABLES --> 
+<div id="calc12" class="calc-section displayDataTables" style="display:none;"> 
+  <h1>Tables</h1>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th colspan="6" style="text-align:center;">Armor Data</th>
+        </tr>
+        <tr>
+          <th>Armor Type</th>
+          <th>Wire OD</th>
+          <th>Min BS /end</th>
+          <th>Max BS /end</th>
+          <th>KPSI Min</th>
+          <th>KPSI Max</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>GEIPS</td><td>0.010</td><td>23</td><td>26</td><td>294</td><td>335</td></tr>
+        <tr><td>GEIPS</td><td>0.011</td><td>28</td><td>32</td><td>293</td><td>333</td></tr>
+        <tr><td>GEIPS</td><td>0.012</td><td>33</td><td>38</td><td>292</td><td>332</td></tr>
+        <tr><td>GEIPS</td><td>0.013</td><td>39</td><td>44</td><td>290</td><td>330</td></tr>
+        <tr><td>GEIPS</td><td>0.014</td><td>45</td><td>51</td><td>290</td><td>329</td></tr>
+        <tr><td>GEIPS</td><td>0.015</td><td>51</td><td>58</td><td>288</td><td>328</td></tr>
+        <tr><td>GEIPS</td><td>0.016</td><td>58</td><td>66</td><td>286</td><td>326</td></tr>
+        <tr><td>GEIPS</td><td>0.017</td><td>65</td><td>74</td><td>286</td><td>325</td></tr>
+        <tr><td>GEIPS</td><td>0.018</td><td>73</td><td>82</td><td>285</td><td>324</td></tr>
+        <tr><td>GEIPS</td><td>0.019</td><td>81</td><td>92</td><td>284</td><td>323</td></tr>
+        <tr><td>GEIPS</td><td>0.020</td><td>89</td><td>101</td><td>283</td><td>321</td></tr>
+        <tr><td>GEIPS</td><td>0.021</td><td>100</td><td>111</td><td>288</td><td>320</td></tr>
+        <tr><td>GEIPS</td><td>0.022</td><td>107</td><td>122</td><td>281</td><td>321</td></tr>
+        <tr><td>GEIPS</td><td>0.023</td><td>117</td><td>133</td><td>282</td><td>320</td></tr>
+        <tr><td>GEIPS</td><td>0.024</td><td>127</td><td>144</td><td>281</td><td>318</td></tr>
+        <tr><td>GEIPS</td><td>0.025</td><td>138</td><td>156</td><td>281</td><td>318</td></tr>
+        <tr><td>GEIPS</td><td>0.026</td><td>147</td><td>168</td><td>277</td><td>316</td></tr>
+        <tr><td>GEIPS</td><td>0.027</td><td>160</td><td>181</td><td>279</td><td>316</td></tr>
+        <tr><td>GEIPS</td><td>0.028</td><td>171</td><td>194</td><td>278</td><td>315</td></tr>
+        <tr><td>GEIPS</td><td>0.029</td><td>183</td><td>208</td><td>277</td><td>315</td></tr>
+        <tr><td>GEIPS</td><td>0.030</td><td>195</td><td>221</td><td>276</td><td>313</td></tr>
+        <tr><td>GEIPS</td><td>0.031</td><td>208</td><td>236</td><td>276</td><td>313</td></tr>
+        <tr><td>GEIPS</td><td>0.032</td><td>221</td><td>251</td><td>275</td><td>312</td></tr>
+        <tr><td>GEIPS</td><td>0.033</td><td>235</td><td>268</td><td>275</td><td>313</td></tr>
+        <tr><td>GEIPS</td><td>0.034</td><td>250</td><td>283</td><td>275</td><td>312</td></tr>
+        <tr><td>GEIPS</td><td>0.035</td><td>264</td><td>300</td><td>274</td><td>312</td></tr>
+        <tr><td>GEIPS</td><td>0.036</td><td>278</td><td>316</td><td>273</td><td>310</td></tr>
+        <tr><td>GEIPS</td><td>0.037</td><td>294</td><td>334</td><td>273</td><td>311</td></tr>
+        <tr><td>GEIPS</td><td>0.038</td><td>309</td><td>351</td><td>272</td><td>309</td></tr>
+        <tr><td>GEIPS</td><td>0.039</td><td>326</td><td>370</td><td>273</td><td>310</td></tr>
+        <tr><td>GEIPS</td><td>0.040</td><td>342</td><td>389</td><td>272</td><td>310</td></tr>
+        <tr><td>GEIPS</td><td>0.041</td><td>360</td><td>409</td><td>273</td><td>310</td></tr>
+        <tr><td>GEIPS</td><td>0.042</td><td>376</td><td>428</td><td>271</td><td>309</td></tr>
+        <tr><td>GEIPS</td><td>0.043</td><td>395</td><td>449</td><td>272</td><td>309</td></tr>
+        <tr><td>GEIPS</td><td>0.044</td><td>413</td><td>469</td><td>272</td><td>308</td></tr>
+        <tr><td>GEIPS</td><td>0.045</td><td>431</td><td>490</td><td>271</td><td>308</td></tr>
+        <tr><td>GEIPS</td><td>0.046</td><td>450</td><td>511</td><td>271</td><td>307</td></tr>
+        <tr><td>GEIPS</td><td>0.047</td><td>470</td><td>534</td><td>271</td><td>308</td></tr>
+        <tr><td>GEIPS</td><td>0.048</td><td>490</td><td>556</td><td>271</td><td>307</td></tr>
+        <tr><td>GEIPS</td><td>0.049</td><td>509</td><td>579</td><td>270</td><td>307</td></tr>
+        <tr><td>GEIPS</td><td>0.050</td><td>530</td><td>603</td><td>270</td><td>307</td></tr>
+        <tr><td>GEIPS</td><td>0.051</td><td>551</td><td>626</td><td>270</td><td>306</td></tr>
+        <tr><td>GEIPS</td><td>0.052</td><td>573</td><td>651</td><td>270</td><td>307</td></tr>
+        <tr><td>GEIPS</td><td>0.053</td><td>594</td><td>675</td><td>269</td><td>306</td></tr>
+        <tr><td>GEIPS</td><td>0.054</td><td>616</td><td>700</td><td>269</td><td>306</td></tr>
+        <tr><td>GEIPS</td><td>0.055</td><td>630</td><td>726</td><td>265</td><td>306</td></tr>
+        <tr><td>GEIPS</td><td>0.056</td><td>662</td><td>753</td><td>269</td><td>306</td></tr>
+        <tr><td>GEIPS</td><td>0.057</td><td>683</td><td>779</td><td>268</td><td>305</td></tr>
+        <tr><td>GEIPS</td><td>0.058</td><td>710</td><td>806</td><td>269</td><td>305</td></tr>
+        <tr><td>GEIPS</td><td>0.059</td><td>734</td><td>834</td><td>268</td><td>305</td></tr>
+        <tr><td>GEIPS</td><td>0.060</td><td>758</td><td>861</td><td>268</td><td>305</td></tr>
+        <tr><td>GEIPS</td><td>0.061</td><td>782</td><td>889</td><td>268</td><td>304</td></tr>
+        <tr><td>GEIPS</td><td>0.062</td><td>807</td><td>918</td><td>267</td><td>304</td></tr>
+        <tr><td>GEIPS</td><td>0.063</td><td>833</td><td>946</td><td>267</td><td>303</td></tr>
+        <tr><td>GEIPS</td><td>0.064</td><td>859</td><td>976</td><td>267</td><td>303</td></tr>
+        <tr><td>GEIPS</td><td>0.065</td><td>886</td><td>1,010</td><td>267</td><td>304</td></tr>
+        <tr><td>GEIPS</td><td>0.066</td><td>913</td><td>1,040</td><td>267</td><td>304</td></tr>
+        <tr><td>GEIPS</td><td>0.067</td><td>941</td><td>1,070</td><td>267</td><td>303</td></tr>
+        <tr><td>GEIPS</td><td>0.068</td><td>968</td><td>1,100</td><td>267</td><td>303</td></tr>
+        <tr><td>GEIPS</td><td>0.069</td><td>996</td><td>1,130</td><td>266</td><td>302</td></tr>
+        <tr><td>GEIPS</td><td>0.070</td><td>1,020</td><td>1,160</td><td>265</td><td>301</td></tr>
+        <tr><td>GEIPS</td><td>0.071</td><td>1,050</td><td>1,200</td><td>265</td><td>303</td></tr>
+        <tr><td>GEIPS</td><td>0.072</td><td>1,080</td><td>1,230</td><td>265</td><td>302</td></tr>
+        <tr><td>GEIPS</td><td>0.073</td><td>1,110</td><td>1,260</td><td>265</td><td>301</td></tr>
+        <tr><td>GEIPS</td><td>0.074</td><td>1,140</td><td>1,300</td><td>265</td><td>302</td></tr>
+        <tr><td>GEIPS</td><td>0.075</td><td>1,170</td><td>1,330</td><td>265</td><td>301</td></tr>
+        <tr><td>GEIPS</td><td>0.076</td><td>1,200</td><td>1,370</td><td>265</td><td>302</td></tr>
+        <tr><td>GEIPS</td><td>0.077</td><td>1,230</td><td>1,400</td><td>264</td><td>301</td></tr>
+        <tr><td>GEIPS</td><td>0.078</td><td>1,260</td><td>1,440</td><td>264</td><td>301</td></tr>
+        <tr><td>GEIPS</td><td>0.079</td><td>1,300</td><td>1,470</td><td>265</td><td>300</td></tr>
+        <tr><td>GEIPS</td><td>0.080</td><td>1,330</td><td>1,510</td><td>265</td><td>300</td></tr>
+        <tr><td>GEIPS</td><td>0.081</td><td>1,360</td><td>1,550</td><td>264</td><td>301</td></tr>
+        <tr><td>GEIPS</td><td>0.082</td><td>1,390</td><td>1,580</td><td>263</td><td>299</td></tr>
+        <tr><td>GEIPS</td><td>0.083</td><td>1,430</td><td>1,620</td><td>264</td><td>299</td></tr>
+        <tr><td>GEIPS</td><td>0.084</td><td>1,460</td><td>1,660</td><td>263</td><td>300</td></tr>
+        <tr><td>GEIPS</td><td>0.085</td><td>1,490</td><td>1,700</td><td>263</td><td>300</td></tr>
+        <tr><td>GEIPS</td><td>0.086</td><td>1,530</td><td>1,740</td><td>263</td><td>300</td></tr>
+        <tr><td>GEIPS</td><td>0.087</td><td>1,560</td><td>1,780</td><td>262</td><td>299</td></tr>
+        <tr><td>GEIPS</td><td>0.088</td><td>1,600</td><td>1,820</td><td>263</td><td>299</td></tr>
+        <tr><td>GEIPS</td><td>0.089</td><td>1,630</td><td>1,860</td><td>262</td><td>299</td></tr>
+        <tr><td>GEIPS</td><td>0.090</td><td>1,670</td><td>1,900</td><td>263</td><td>299</td></tr>
+        <tr><td>GEIPS</td><td>0.091</td><td>1,710</td><td>1,940</td><td>263</td><td>298</td></tr>
+        <tr><td>GEIPS</td><td>0.092</td><td>1,740</td><td>1,980</td><td>262</td><td>298</td></tr>
+        <tr><td>GEIPS</td><td>0.093</td><td>1,780</td><td>2,020</td><td>262</td><td>297</td></tr>
+        <tr><td>GEIPS</td><td>0.094</td><td>1,820</td><td>2,060</td><td>262</td><td>297</td></tr>
+        <tr><td>GEIPS</td><td>0.095</td><td>1,850</td><td>2,110</td><td>261</td><td>298</td></tr>
+        <tr><td>GEIPS</td><td>0.096</td><td>1,890</td><td>2,150</td><td>261</td><td>297</td></tr>
+        <tr><td>GEIPS</td><td>0.097</td><td>1,930</td><td>2,190</td><td>261</td><td>296</td></tr>
+        <tr><td>GEIPS</td><td>0.098</td><td>1,970</td><td>2,240</td><td>261</td><td>297</td></tr>
+        <tr><td>GEIPS</td><td>0.099</td><td>2,010</td><td>2,280</td><td>261</td><td>296</td></tr>
+        <tr><td>GEIPS</td><td>0.100</td><td>2,050</td><td>2,330</td><td>261</td><td>297</td></tr>
+        <tr><td>GEIPS</td><td>0.101</td><td>2,090</td><td>2,370</td><td>261</td><td>296</td></tr>
+        <tr><td>GEIPS</td><td>0.102</td><td>2,130</td><td>2,420</td><td>261</td><td>296</td></tr>
+        <tr><td>GEIPS</td><td>0.103</td><td>2,170</td><td>2,460</td><td>260</td><td>295</td></tr>
+        <tr><td>GEIPS</td><td>0.104</td><td>2,210</td><td>2,510</td><td>260</td><td>295</td></tr>
+        <tr><td>GEIPS</td><td>0.105</td><td>2,250</td><td>2,560</td><td>260</td><td>296</td></tr>
+        <tr><td>GEIPS</td><td>0.106</td><td>2,290</td><td>2,610</td><td>259</td><td>296</td></tr>
+        <tr><td>GEIPS</td><td>0.107</td><td>2,330</td><td>2,650</td><td>259</td><td>295</td></tr>
+        <tr><td>GEIPS</td><td>0.108</td><td>2,380</td><td>2,700</td><td>260</td><td>295</td></tr>
+        <tr><td>GEIPS</td><td>0.109</td><td>2,420</td><td>2,750</td><td>259</td><td>295</td></tr>
+        <tr><td>GEIPS</td><td>0.110</td><td>2,460</td><td>2,800</td><td>259</td><td>295</td></tr>
+        <tr><td>GIPS</td><td>0.010</td><td>20</td><td>24</td><td>258</td><td>309</td></tr>
+        <tr><td>GIPS</td><td>0.011</td><td>25</td><td>28</td><td>258</td><td>297</td></tr>
+        <tr><td>GIPS</td><td>0.012</td><td>29</td><td>34</td><td>257</td><td>296</td></tr>
+        <tr><td>GIPS</td><td>0.013</td><td>34</td><td>39</td><td>257</td><td>296</td></tr>
+        <tr><td>GIPS</td><td>0.014</td><td>39</td><td>45</td><td>256</td><td>295</td></tr>
+        <tr><td>GIPS</td><td>0.015</td><td>45</td><td>52</td><td>256</td><td>295</td></tr>
+        <tr><td>GIPS</td><td>0.016</td><td>51</td><td>59</td><td>255</td><td>294</td></tr>
+        <tr><td>GIPS</td><td>0.017</td><td>58</td><td>67</td><td>255</td><td>294</td></tr>
+        <tr><td>GIPS</td><td>0.018</td><td>65</td><td>75</td><td>255</td><td>293</td></tr>
+        <tr><td>GIPS</td><td>0.019</td><td>72</td><td>83</td><td>254</td><td>293</td></tr>
+        <tr><td>GIPS</td><td>0.020</td><td>80</td><td>92</td><td>254</td><td>292</td></tr>
+        <tr><td>GIPS</td><td>0.021</td><td>88</td><td>101</td><td>254</td><td>292</td></tr>
+        <tr><td>GIPS</td><td>0.022</td><td>96</td><td>111</td><td>253</td><td>292</td></tr>
+        <tr><td>GIPS</td><td>0.023</td><td>105</td><td>121</td><td>253</td><td>291</td></tr>
+        <tr><td>GIPS</td><td>0.024</td><td>114</td><td>132</td><td>252</td><td>292</td></tr>
+        <tr><td>GIPS</td><td>0.025</td><td>124</td><td>142</td><td>253</td><td>289</td></tr>
+        <tr><td>GIPS</td><td>0.026</td><td>134</td><td>154</td><td>252</td><td>290</td></tr>
+        <tr><td>GIPS</td><td>0.027</td><td>144</td><td>166</td><td>252</td><td>290</td></tr>
+        <tr><td>GIPS</td><td>0.028</td><td>155</td><td>178</td><td>252</td><td>289</td></tr>
+        <tr><td>GIPS</td><td>0.029</td><td>166</td><td>191</td><td>251</td><td>289</td></tr>
+        <tr><td>GIPS</td><td>0.030</td><td>177</td><td>204</td><td>250</td><td>289</td></tr>
+        <tr><td>GIPS</td><td>0.031</td><td>189</td><td>217</td><td>250</td><td>288</td></tr>
+        <tr><td>GIPS</td><td>0.032</td><td>201</td><td>232</td><td>250</td><td>288</td></tr>
+        <tr><td>GIPS</td><td>0.033</td><td>214</td><td>246</td><td>250</td><td>288</td></tr>
+        <tr><td>GIPS</td><td>0.034</td><td>227</td><td>261</td><td>250</td><td>287</td></tr>
+        <tr><td>GIPS</td><td>0.035</td><td>241</td><td>276</td><td>250</td><td>287</td></tr>
+        <tr><td>GIPS</td><td>0.036</td><td>253</td><td>292</td><td>249</td><td>287</td></tr>
+        <tr><td>GIPS</td><td>0.037</td><td>268</td><td>308</td><td>249</td><td>286</td></tr>
+        <tr><td>GIPS</td><td>0.038</td><td>282</td><td>324</td><td>249</td><td>286</td></tr>
+        <tr><td>GIPS</td><td>0.039</td><td>297</td><td>341</td><td>249</td><td>285</td></tr>
+        <tr><td>GIPS</td><td>0.040</td><td>312</td><td>359</td><td>248</td><td>286</td></tr>
+        <tr><td>GIPS</td><td>0.041</td><td>327</td><td>377</td><td>248</td><td>286</td></tr>
+        <tr><td>GIPS</td><td>0.042</td><td>344</td><td>395</td><td>248</td><td>285</td></tr>
+        <tr><td>GIPS</td><td>0.043</td><td>360</td><td>414</td><td>248</td><td>285</td></tr>
+        <tr><td>GIPS</td><td>0.044</td><td>377</td><td>433</td><td>248</td><td>285</td></tr>
+        <tr><td>GIPS</td><td>0.045</td><td>393</td><td>453</td><td>247</td><td>285</td></tr>
+        <tr><td>GIPS</td><td>0.046</td><td>410</td><td>472</td><td>247</td><td>284</td></tr>
+        <tr><td>GIPS</td><td>0.047</td><td>429</td><td>492</td><td>247</td><td>284</td></tr>
+        <tr><td>GIPS</td><td>0.048</td><td>447</td><td>514</td><td>247</td><td>284</td></tr>
+        <tr><td>GIPS</td><td>0.049</td><td>466</td><td>535</td><td>247</td><td>284</td></tr>
+        <tr><td>GIPS</td><td>0.050</td><td>483</td><td>555</td><td>246</td><td>283</td></tr>
+        <tr><td>GIPS</td><td>0.051</td><td>503</td><td>578</td><td>246</td><td>283</td></tr>
+        <tr><td>GIPS</td><td>0.052</td><td>522</td><td>601</td><td>246</td><td>283</td></tr>
+        <tr><td>GIPS</td><td>0.053</td><td>543</td><td>624</td><td>246</td><td>283</td></tr>
+        <tr><td>GIPS</td><td>0.054</td><td>563</td><td>646</td><td>246</td><td>282</td></tr>
+        <tr><td>GIPS</td><td>0.055</td><td>582</td><td>670</td><td>245</td><td>282</td></tr>
+        <tr><td>GIPS</td><td>0.056</td><td>603</td><td>695</td><td>245</td><td>282</td></tr>
+        <tr><td>GIPS</td><td>0.057</td><td>625</td><td>719</td><td>245</td><td>282</td></tr>
+        <tr><td>GIPS</td><td>0.058</td><td>647</td><td>745</td><td>245</td><td>282</td></tr>
+        <tr><td>GIPS</td><td>0.059</td><td>670</td><td>768</td><td>245</td><td>281</td></tr>
+        <tr><td>GIPS</td><td>0.060</td><td>690</td><td>794</td><td>244</td><td>281</td></tr>
+        <tr><td>GIPS</td><td>0.061</td><td>713</td><td>821</td><td>244</td><td>281</td></tr>
+        <tr><td>GIPS</td><td>0.062</td><td>737</td><td>848</td><td>244</td><td>281</td></tr>
+        <tr><td>GIPS</td><td>0.063</td><td>761</td><td>876</td><td>244</td><td>281</td></tr>
+        <tr><td>GIPS</td><td>0.064</td><td>785</td><td>901</td><td>244</td><td>280</td></tr>
+        <tr><td>GIPS</td><td>0.065</td><td>806</td><td>929</td><td>243</td><td>280</td></tr>
+        <tr><td>GIPS</td><td>0.066</td><td>831</td><td>958</td><td>243</td><td>280</td></tr>
+        <tr><td>GIPS</td><td>0.067</td><td>857</td><td>987</td><td>243</td><td>280</td></tr>
+        <tr><td>GIPS</td><td>0.068</td><td>882</td><td>1,020</td><td>243</td><td>281</td></tr>
+        <tr><td>GIPS</td><td>0.069</td><td>909</td><td>1,040</td><td>243</td><td>278</td></tr>
+        <tr><td>GIPS</td><td>0.070</td><td>935</td><td>1,070</td><td>243</td><td>278</td></tr>
+        <tr><td>GIPS</td><td>0.071</td><td>958</td><td>1,100</td><td>242</td><td>278</td></tr>
+        <tr><td>GIPS</td><td>0.072</td><td>985</td><td>1,140</td><td>242</td><td>280</td></tr>
+        <tr><td>GIPS</td><td>0.073</td><td>1,010</td><td>1,170</td><td>241</td><td>280</td></tr>
+        <tr><td>GIPS</td><td>0.074</td><td>1,040</td><td>1,200</td><td>242</td><td>279</td></tr>
+        <tr><td>GIPS</td><td>0.075</td><td>1,070</td><td>1,230</td><td>242</td><td>278</td></tr>
+        <tr><td>GIPS</td><td>0.076</td><td>1,100</td><td>1,260</td><td>242</td><td>278</td></tr>
+        <tr><td>GIPS</td><td>0.077</td><td>1,120</td><td>1,290</td><td>241</td><td>277</td></tr>
+        <tr><td>GIPS</td><td>0.078</td><td>1,150</td><td>1,330</td><td>241</td><td>278</td></tr>
+        <tr><td>GIPS</td><td>0.079</td><td>1,180</td><td>1,360</td><td>241</td><td>277</td></tr>
+        <tr><td>GIPS</td><td>0.080</td><td>1,210</td><td>1,390</td><td>241</td><td>277</td></tr>
+        <tr><td>GIPS</td><td>0.081</td><td>1,240</td><td>1,430</td><td>241</td><td>278</td></tr>
+        <tr><td>GIPS</td><td>0.082</td><td>1,270</td><td>1,460</td><td>240</td><td>276</td></tr>
+        <tr><td>GIPS</td><td>0.083</td><td>1,300</td><td>1,500</td><td>240</td><td>277</td></tr>
+        <tr><td>GIPS</td><td>0.084</td><td>1,330</td><td>1,530</td><td>240</td><td>276</td></tr>
+        <tr><td>GIPS</td><td>0.085</td><td>1,360</td><td>1,570</td><td>240</td><td>277</td></tr>
+        <tr><td>GIPS</td><td>0.086</td><td>1,390</td><td>1,600</td><td>239</td><td>275</td></tr>
+        <tr><td>GIPS</td><td>0.087</td><td>1,430</td><td>1,640</td><td>241</td><td>276</td></tr>
+        <tr><td>GIPS</td><td>0.088</td><td>1,460</td><td>1,680</td><td>240</td><td>276</td></tr>
+        <tr><td>GIPS</td><td>0.089</td><td>1,490</td><td>1,720</td><td>240</td><td>276</td></tr>
+        <tr><td>GIPS</td><td>0.090</td><td>1,520</td><td>1,760</td><td>239</td><td>277</td></tr>
+        <tr><td>GIPS</td><td>0.091</td><td>1,550</td><td>1,790</td><td>238</td><td>275</td></tr>
+        <tr><td>GIPS</td><td>0.092</td><td>1,590</td><td>1,830</td><td>239</td><td>275</td></tr>
+        <tr><td>GIPS</td><td>0.093</td><td>1,620</td><td>1,870</td><td>238</td><td>275</td></tr>
+        <tr><td>GIPS</td><td>0.094</td><td>1,660</td><td>1,910</td><td>239</td><td>275</td></tr>
+        <tr><td>GIPS</td><td>0.095</td><td>1,690</td><td>1,950</td><td>238</td><td>275</td></tr>
+        <tr><td>GIPS</td><td>0.096</td><td>1,730</td><td>1,990</td><td>239</td><td>275</td></tr>
+        <tr><td>GIPS</td><td>0.097</td><td>1,760</td><td>2,020</td><td>238</td><td>273</td></tr>
+        <tr><td>GIPS</td><td>0.098</td><td>1,800</td><td>2,070</td><td>239</td><td>274</td></tr>
+        <tr><td>GIPS</td><td>0.099</td><td>1,830</td><td>2,110</td><td>238</td><td>274</td></tr>
+        <tr><td>GIPS</td><td>0.100</td><td>1,870</td><td>2,150</td><td>238</td><td>274</td></tr>
+        <tr><td>GIPS</td><td>0.101</td><td>1,910</td><td>2,190</td><td>238</td><td>273</td></tr>
+        <tr><td>GIPS</td><td>0.102</td><td>1,940</td><td>2,240</td><td>237</td><td>274</td></tr>
+        <tr><td>GIPS</td><td>0.103</td><td>1,970</td><td>2,270</td><td>236</td><td>272</td></tr>
+        <tr><td>GIPS</td><td>0.104</td><td>2,010</td><td>2,320</td><td>237</td><td>273</td></tr>
+        <tr><td>GIPS</td><td>0.105</td><td>2,050</td><td>2,360</td><td>237</td><td>273</td></tr>
+        <tr><td>GIPS</td><td>0.106</td><td>2,090</td><td>2,410</td><td>237</td><td>273</td></tr>
+        <tr><td>GIPS</td><td>0.107</td><td>2,130</td><td>2,450</td><td>237</td><td>272</td></tr>
+        <tr><td>GIPS</td><td>0.108</td><td>2,170</td><td>2,490</td><td>237</td><td>272</td></tr>
+        <tr><td>GIPS</td><td>0.109</td><td>2,210</td><td>2,540</td><td>237</td><td>272</td></tr>
+        <tr><td>GIPS</td><td>0.110</td><td>2,240</td><td>2,580</td><td>236</td><td>271</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CALC 13: STRANDED COPPER TABLES --> 
+<div id="calc13" class="calc-section displayDataTables" style="display:none;"> 
+  <h1>Tables</h1>
+
+  <div class="table-container">
+    <table>
+      <colgroup>
+        <col style="width:6%;">  <!-- AWG -->
+        <col style="width:10%;"> <!-- # of Wires -->
+        <col style="width:10%;"> <!-- Strand OD -->
+        <col style="width:10%;"> <!-- Cond OD -->
+        <col style="width:6%;"> <!-- DCR -->
+        <col style="width:12%;"> <!-- in squared -->
+        <col style="width:10%;"> <!-- Amp Max -->
+        <col style="width:12%;"> <!-- LBS / 1,000 ft -->
+      </colgroup>
+      <thead>
+        <tr>
+          <th colspan="8" style="text-align:center;">Stranded Copper Data</th>
+        </tr>
+        <tr>
+          <th>AWG</th>
+          <th># of Wires</th>
+          <th>Strand OD</th>
+          <th>Cond OD</th>
+          <th>DCR</th>
+          <th>in<sup>2</sup></th>
+          <th>Amp Max</th>
+          <th>LBS / 1,000 ft</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td>0.2893</td><td>0.2893</td><td>0.1239</td><td>0.065733</td><td></td><td>253.0</td></tr>
+        <tr><td>2</td><td>1</td><td>0.2576</td><td>0.2576</td><td>0.1563</td><td>0.052117</td><td></td><td>201.0</td></tr>
+        <tr><td>2</td><td>19</td><td>0.0591</td><td>0.292</td><td>0.18</td><td>0.052185369</td><td>94.87</td><td>205.0</td></tr>
+        <tr><td>2</td><td>665</td><td>0.01</td><td>0.338</td><td>0.18</td><td>0.052262864</td><td>95.0</td><td>213.0</td></tr>
+        <tr><td>3</td><td>1</td><td>0.2294</td><td>0.2294</td><td>0.1971</td><td>0.041331</td><td></td><td>159.0</td></tr>
+        <tr><td>4</td><td>1</td><td>0.2043</td><td>0.2043</td><td>0.2485</td><td>0.032781</td><td></td><td>126.0</td></tr>
+        <tr><td>4</td><td>133</td><td>0.0179</td><td>0.269</td><td>0.266</td><td>0.033462492</td><td>60.88</td><td>138.47</td></tr>
+        <tr><td>4</td><td>420</td><td>0.01</td><td>0.257</td><td>0.26</td><td>0.03299752</td><td>60.0</td><td>140.0</td></tr>
+        <tr><td>5</td><td>1</td><td>0.1819</td><td>0.1819</td><td>0.3134</td><td>0.025987</td><td></td><td>100.0</td></tr>
+        <tr><td>6</td><td>1</td><td>0.162</td><td>0.162</td><td>0.3952</td><td>0.020612</td><td></td><td>79.4</td></tr>
+        <tr><td>6</td><td>19</td><td>0.0372</td><td>0.186</td><td>0.42</td><td>0.02066026</td><td>37.56</td><td>81.1</td></tr>
+        <tr><td>6</td><td>133</td><td>0.0142</td><td>0.213</td><td>0.422</td><td>0.021063236</td><td>38.31</td><td>87.14</td></tr>
+        <tr><td>6</td><td>266</td><td>0.01</td><td>0.204</td><td>0.42</td><td>0.020908246</td><td>38.0</td><td>87.0</td></tr>
+        <tr><td>7</td><td>1</td><td>0.1443</td><td>0.1443</td><td>0.4981</td><td>0.016354</td><td></td><td>63.0</td></tr>
+        <tr><td>8</td><td>1</td><td>0.1285</td><td>0.1285</td><td>0.6281</td><td>0.012969</td><td></td><td>50.0</td></tr>
+        <tr><td>8</td><td>19</td><td>0.0295</td><td>0.144</td><td>0.7</td><td>0.012988221</td><td>23.62</td><td>50.0</td></tr>
+        <tr><td>8</td><td>133</td><td>0.0113</td><td>0.169</td><td>0.667</td><td>0.0133292</td><td>24.26</td><td>55.18</td></tr>
+        <tr><td>8</td><td>168</td><td>0.01</td><td>0.174</td><td>0.66</td><td>0.013189709</td><td>24.0</td><td>53.1</td></tr>
+        <tr><td>9</td><td>1</td><td>0.1144</td><td>0.1144</td><td>0.7925</td><td>0.010279</td><td></td><td>39.6</td></tr>
+        <tr><td>9</td><td>37</td><td>0.0201</td><td>0.141</td><td>0.743</td><td>0.011732796</td><td>21.35</td><td>46.26</td></tr>
+        <tr><td>9</td><td>133</td><td>0.01</td><td>0.15</td><td>0.851</td><td>0.010446373</td><td>19.0</td><td>43.22</td></tr>
+        <tr><td>10</td><td>1</td><td>0.1019</td><td>0.1019</td><td>0.9988</td><td>0.008155</td><td></td><td>31.4</td></tr>
+        <tr><td>10</td><td>19</td><td>0.0234</td><td>0.117</td><td>1.0</td><td>0.009547427</td><td>17.37</td><td>37.63</td></tr>
+        <tr><td>10</td><td>37</td><td>0.0159</td><td>0.111</td><td>1.188</td><td>0.007346559</td><td>13.36</td><td>28.95</td></tr>
+        <tr><td>10</td><td>105</td><td>0.01</td><td>0.091</td><td>1.05</td><td>0.008245505</td><td>15.0</td><td>33.1</td></tr>
+        <tr><td>11</td><td>1</td><td>0.0907</td><td>0.0907</td><td>1.26</td><td>0.006461</td><td></td><td>24.9</td></tr>
+        <tr><td>11</td><td>19</td><td>0.0201</td><td>0.101</td><td>1.434</td><td>0.006029138</td><td>10.97</td><td>23.75</td></tr>
+        <tr><td>11</td><td>37</td><td>0.0142</td><td>0.099</td><td>1.489</td><td>0.005858648</td><td>10.66</td><td>23.09</td></tr>
+        <tr><td>12</td><td>1</td><td>0.0808</td><td>0.0808</td><td>1.59</td><td>0.005128</td><td></td><td>19.8</td></tr>
+        <tr><td>12</td><td>19</td><td>0.0179</td><td>0.09</td><td>1.808</td><td>0.004773714</td><td>8.7</td><td>18.84</td></tr>
+        <tr><td>12</td><td>37</td><td>0.0126</td><td>0.088</td><td>1.892</td><td>0.004618723</td><td>8.39</td><td>18.16</td></tr>
+        <tr><td>12</td><td>65</td><td>0.01</td><td>0.091</td><td>1.69</td><td>0.005099194</td><td>9.29</td><td>20.8</td></tr>
+        <tr><td>13</td><td>1</td><td>0.072</td><td>0.072</td><td>2.0</td><td>0.004072</td><td></td><td>15.7</td></tr>
+        <tr><td>13</td><td>19</td><td>0.0159</td><td>0.08</td><td>2.291</td><td>0.003766274</td><td>6.86</td><td>14.86</td></tr>
+        <tr><td>14</td><td>1</td><td>0.0641</td><td>0.0641</td><td>2.52</td><td>0.003227</td><td></td><td>12.4</td></tr>
+        <tr><td>14</td><td>7</td><td>0.0253</td><td>0.076</td><td>2.433</td><td>0.003518289</td><td>6.4</td><td>13.87</td></tr>
+        <tr><td>14</td><td>19</td><td>0.0142</td><td>0.071</td><td>2.873</td><td>0.00300682</td><td>5.47</td><td>11.86</td></tr>
+        <tr><td>14</td><td>37</td><td>0.0113</td><td>0.079</td><td>2.352</td><td>0.003704278</td><td>6.75</td><td>14.62</td></tr>
+        <tr><td>14</td><td>41</td><td>0.01</td><td>0.069</td><td>2.68</td><td>0.003223807</td><td>5.86</td><td>12.9</td></tr>
+        <tr><td>15</td><td>1</td><td>0.0571</td><td>0.0571</td><td>3.18</td><td>0.002561</td><td></td><td>9.87</td></tr>
+        <tr><td>15</td><td>7</td><td>0.0226</td><td>0.068</td><td>3.049</td><td>0.002805332</td><td>5.11</td><td>11.06</td></tr>
+        <tr><td>15</td><td>19</td><td>0.0126</td><td>0.063</td><td>3.649</td><td>0.002371358</td><td>4.31</td><td>9.33</td></tr>
+        <tr><td>16</td><td>1</td><td>0.0508</td><td>0.0508</td><td>4.02</td><td>0.002027</td><td></td><td>7.81</td></tr>
+        <tr><td>16</td><td>7</td><td>0.0201</td><td>0.06</td><td>3.854</td><td>0.002216</td><td>4.04</td><td>8.75</td></tr>
+        <tr><td>16</td><td>19</td><td>0.0113</td><td>0.055</td><td>4.536</td><td>0.001906386</td><td>3.47</td><td>7.51</td></tr>
+        <tr><td>16</td><td>26</td><td>0.01</td><td>0.06</td><td>4.23</td><td>0.002045877</td><td>3.71</td><td>8.15</td></tr>
+        <tr><td>17</td><td>1</td><td>0.0453</td><td>0.0453</td><td>5.05</td><td>0.001612</td><td></td><td>6.21</td></tr>
+        <tr><td>17</td><td>7</td><td>0.0179</td><td>0.054</td><td>4.86</td><td>0.001767</td><td>3.2</td><td>6.94</td></tr>
+        <tr><td>18</td><td>1</td><td>0.0403</td><td>0.0403</td><td>6.39</td><td>0.001276</td><td></td><td>4.92</td></tr>
+        <tr><td>18</td><td>7</td><td>0.0159</td><td>0.048</td><td>6.159</td><td>0.001395</td><td>2.53</td><td>5.48</td></tr>
+        <tr><td>18</td><td>16</td><td>0.01</td><td>0.046</td><td>6.88</td><td>0.001255</td><td>2.29</td><td>5.01</td></tr>
+        <tr><td>18</td><td>19</td><td>0.01</td><td>0.048</td><td>5.793</td><td>0.001488</td><td>2.71</td><td>5.88</td></tr>
+        <tr><td>19</td><td>1</td><td>0.0359</td><td>0.0359</td><td>8.06</td><td>0.001013</td><td></td><td>3.9</td></tr>
+        <tr><td>19</td><td>7</td><td>0.0142</td><td>0.043</td><td>7.722</td><td>0.0011</td><td>2.02</td><td>4.37</td></tr>
+        <tr><td>19</td><td>19</td><td>0.0089</td><td>0.045</td><td>7.331</td><td>0.001178</td><td>2.15</td><td>4.66</td></tr>
+        <tr><td>20</td><td>1</td><td>0.032</td><td>0.032</td><td>10.1</td><td>0.000804</td><td></td><td>3.1</td></tr>
+        <tr><td>20</td><td>7</td><td>0.0126</td><td>0.038</td><td>9.808</td><td>0.000868</td><td>1.59</td><td>3.44</td></tr>
+        <tr><td>20</td><td>10</td><td>0.01</td><td>0.036</td><td>10.9</td><td>0.00048</td><td>1.43</td><td>3.14</td></tr>
+        <tr><td>20</td><td>19</td><td>0.008</td><td>0.04</td><td>9.096</td><td>0.000961</td><td>1.74</td><td>3.76</td></tr>
+        <tr><td>21</td><td>1</td><td>0.0285</td><td>0.0285</td><td>12.8</td><td>0.000638</td><td></td><td>2.64</td></tr>
+        <tr><td>21</td><td>7</td><td>0.0113</td><td>0.034</td><td>12.195</td><td>0.000697</td><td>1.28</td><td>2.77</td></tr>
+        <tr><td>21</td><td>19</td><td>0.0071</td><td>0.036</td><td>11.585</td><td>0.000759</td><td>1.37</td><td>2.96</td></tr>
+        <tr><td>22</td><td>1</td><td>0.0253</td><td>0.0253</td><td>16.2</td><td>0.000503</td><td></td><td>1.94</td></tr>
+        <tr><td>22</td><td>7</td><td>0.01</td><td>0.03</td><td>15.572</td><td>0.000542</td><td>1.0</td><td>2.17</td></tr>
+        <tr><td>22</td><td>19</td><td>0.0063</td><td>0.032</td><td>14.768</td><td>0.000604</td><td>1.08</td><td>2.33</td></tr>
+        <tr><td>23</td><td>1</td><td>0.0226</td><td>0.0226</td><td>20.3</td><td>0.000401</td><td></td><td>1.55</td></tr>
+        <tr><td>23</td><td>7</td><td>0.0089</td><td>0.027</td><td>19.706</td><td>0.000434</td><td>0.79</td><td>1.72</td></tr>
+        <tr><td>23</td><td>19</td><td>0.0056</td><td>0.028</td><td>18.766</td><td>0.000465</td><td>0.85</td><td>1.84</td></tr>
+        <tr><td>24</td><td>1</td><td>0.0201</td><td>0.0201</td><td>25.7</td><td>0.000317</td><td></td><td>1.22</td></tr>
+        <tr><td>24</td><td>7</td><td>0.008</td><td>0.024</td><td>24.452</td><td>0.000356</td><td>0.64</td><td>1.39</td></tr>
+        <tr><td>24</td><td>19</td><td>0.005</td><td>0.025</td><td>23.643</td><td>0.000372</td><td>0.68</td><td>1.47</td></tr>
+        <tr><td>25</td><td>1</td><td>0.0179</td><td>0.0179</td><td>32.4</td><td>0.000252</td><td></td><td>0.97</td></tr>
+        <tr><td>25</td><td>7</td><td>0.0071</td><td>0.021</td><td>31.143</td><td>0.000279</td><td>0.5</td><td>1.09</td></tr>
+        <tr><td>25</td><td>19</td><td>0.0045</td><td>0.023</td><td>29.322</td><td>0.00031</td><td>0.55</td><td>1.19</td></tr>
+        <tr><td>26</td><td>1</td><td>0.0159</td><td>0.0159</td><td>41.0</td><td>0.000199</td><td></td><td>0.765</td></tr>
+        <tr><td>26</td><td>7</td><td>0.0063</td><td>0.019</td><td>39.699</td><td>0.000217</td><td>0.4</td><td>0.86</td></tr>
+        <tr><td>26</td><td>19</td><td>0.004</td><td>0.02</td><td>37.323</td><td>0.000232</td><td>0.43</td><td>0.94</td></tr>
+        <tr><td>27</td><td>1</td><td>0.0142</td><td>0.0142</td><td>51.4</td><td>0.000158</td><td></td><td>0.61</td></tr>
+        <tr><td>27</td><td>7</td><td>0.0056</td><td>0.017</td><td>50.447</td><td>0.00017</td><td>0.31</td><td>0.68</td></tr>
+        <tr><td>28</td><td>1</td><td>0.0126</td><td>0.0126</td><td>65.3</td><td>0.000125</td><td></td><td>0.481</td></tr>
+        <tr><td>28</td><td>7</td><td>0.005</td><td>0.015</td><td>63.558</td><td>0.000604</td><td>0.25</td><td>0.54</td></tr>
+        <tr><td>29</td><td>1</td><td>0.0113</td><td>0.0113</td><td>81.2</td><td>0.0001</td><td></td><td>0.387</td></tr>
+        <tr><td>29</td><td>7</td><td>0.0045</td><td>0.014</td><td>78.823</td><td>0.000108</td><td>0.2</td><td>0.44</td></tr>
+        <tr><td>30</td><td>1</td><td>0.01</td><td>0.01</td><td>104.0</td><td>7.9e-05</td><td></td><td>0.303</td></tr>
+        <tr><td>30</td><td>7</td><td>0.004</td><td>0.012</td><td>100.33</td><td>9.3e-05</td><td>0.16</td><td>0.35</td></tr>
+        <tr><td>30</td><td>19</td><td>0.0025</td><td>0.012</td><td></td><td>9.3e-05</td><td></td><td>0.36</td></tr>
+        <tr><td>31</td><td>1</td><td>0.0089</td><td>0.0089</td><td>131.0</td><td>6.2e-05</td><td></td><td>0.24</td></tr>
+        <tr><td>32</td><td>1</td><td>0.008</td><td>0.008</td><td>162.0</td><td>5e-05</td><td></td><td>0.194</td></tr>
+        <tr><td>32</td><td>7</td><td>0.0031</td><td>0.008</td><td></td><td>5.4e-05</td><td></td><td>0.21</td></tr>
+        <tr><td>32</td><td>19</td><td>0.002</td><td>0.009</td><td></td><td>5.8e-05</td><td></td><td>0.23</td></tr>
+        <tr><td>33</td><td>1</td><td>0.0071</td><td>0.0071</td><td>206.0</td><td>4e-05</td><td></td><td>0.153</td></tr>
+        <tr><td>34</td><td>1</td><td>0.0063</td><td>0.0063</td><td>261.0</td><td>3.1e-05</td><td></td><td>0.12</td></tr>
+        <tr><td>34</td><td>7</td><td>0.0025</td><td>0.008</td><td></td><td>3.4e-05</td><td></td><td>0.13</td></tr>
+        <tr><td>35</td><td>1</td><td>0.0056</td><td>0.0056</td><td>331.0</td><td>2.5e-05</td><td></td><td>0.0949</td></tr>
+        <tr><td>36</td><td>1</td><td>0.005</td><td>0.005</td><td>415.0</td><td>2e-05</td><td></td><td>0.0757</td></tr>
+        <tr><td>36</td><td>7</td><td>0.002</td><td>0.006</td><td></td><td>2.2e-05</td><td></td><td>0.08</td></tr>
+        <tr><td>37</td><td>1</td><td>0.0045</td><td>0.0045</td><td>512.0</td><td>1.6e-05</td><td></td><td>0.0613</td></tr>
+        <tr><td>38</td><td>1</td><td>0.004</td><td>0.004</td><td>648.0</td><td>1.3e-05</td><td></td><td>0.0484</td></tr>
+        <tr><td>39</td><td>1</td><td>0.0035</td><td>0.0035</td><td>847.0</td><td>1e-05</td><td></td><td>0.0371</td></tr>
+        <tr><td>40</td><td>1</td><td>0.0031</td><td>0.0031</td><td>1080.0</td><td>8e-06</td><td></td><td>0.0291</td></tr>
+        <tr><td>1/0</td><td>1</td><td>0.3249</td><td>0.3249</td><td>0.0983</td><td>0.082907</td><td></td><td>319.0</td></tr>
+        <tr><td>1/0</td><td>37</td><td>0.0534</td><td>0.37</td><td>0.11</td><td>0.082904526</td><td>150.73</td><td>326.0</td></tr>
+        <tr><td>2/0</td><td>1</td><td>0.3048</td><td>0.3048</td><td>0.0779</td><td>0.072966</td><td></td><td>403.0</td></tr>
+        <tr><td>2/0</td><td>37</td><td>0.06</td><td>0.42</td><td>0.09</td><td>0.10466522</td><td>190.29</td><td>411.0</td></tr>
+        <tr><td>3/0</td><td>1</td><td>0.4096</td><td>0.4096</td><td>0.0618</td><td>0.131768</td><td></td><td>508.0</td></tr>
+        <tr><td>3/0</td><td>37</td><td>0.0673</td><td>0.47</td><td>0.075</td><td>0.131695598</td><td>239.41</td><td>518.0</td></tr>
+        <tr><td>4/0</td><td>1</td><td>0.46</td><td>0.46</td><td>0.049</td><td>0.16619</td><td></td><td>641.0</td></tr>
+        <tr><td>4/0</td><td>37</td><td>0.0756</td><td>0.53</td><td>0.054</td><td>0.166196528</td><td>302.1</td><td>653.0</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CALC 14: REELS --> 
+<div id="calc14" class="calc-section displayDataTables" style="display:none;"> 
+  <h1 class="calcHeader" style="cursor:pointer;">Calculations</h1>
+
+        <div class="table-container">
+        <form>
+            <table>
+            <tr>
+              <th colspan="2" style="text-align:center;">Reels</th>
+            </tr>
+            
+            <tr>
+                <td style="text-align:right;">Cable OD:</td>
+                <td><input type="number" id="reelCableOD"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Clearance:</td>
+                <td><input type="number" id="reelClearance" step="0.1" value="0.9"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Flange:</td>
+                <td><input type="number" id="reelFlange"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Width:</td>
+                <td><input type="number" id="reelWidth" step="0.5"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Drum:</td>
+                <td><input type="number" id="reelDrum"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Min Bend:</td>
+                <td><input type="number" id="reelMinBend"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:right;">Footage:</td>
+                <td><output id="reelCustom"></output></td>
+            </tr>
+
+            <tr class="calcButtonRow" style="display:none;">
+                <td colspan="2" style="text-align:center;">
+                <button type="button" onclick="myReelFunction(); myCustomReelFunction()">Calculate</button>
+                </td>
+            </tr>
+            </table>
+        </form>
+        </div>
+
+      <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th colspan="2" style="text-align:center;">Standard Reels</th>
+          </tr>
+          <tr>
+            <th>Reel Choice</th>
+            <th>Footage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align:right;">Plastic 14" x 10" x 6":</td>
+            <td><output id="r14x10x6"></output></td>
+          </tr>
+
+          <tr>
+            <td style="text-align:right;">Wood 16" x 12" x 8":</td>
+            <td><output id="r16x12x8"></output></td>
+          </tr>
+          
+          <tr>
+            <td style="text-align:right;">Wood 22" x 12" x 10":</td>
+            <td><output id="r22x12x10"></output></td>
+          </tr>
+          
+          <tr>
+            <td style="text-align:right;">Wood 24" x 12" x 12":</td>
+            <td><output id="r24x12x12"></output></td>
+          </tr>
+          
+          <tr>
+            <td style="text-align:right;">Wood 32" x 24" x 16":</td>
+            <td><output id="r32x24x16"></output></td>
+          </tr>
+          
+          <tr>
+            <td style="text-align:right;">Wood 36" x 24" x 18":</td>
+            <td><output id="r36x24x18"></output></td>
+          </tr>
+          
+          <tr>
+            <td style="text-align:right;">Wood 36" x 16" x 20":</td>
+            <td><output id="r36x16x20"></output></td>
+          </tr>
+          
+          <tr>
+            <td style="text-align:right;">Wood 48" x 24" x 24":</td>
+            <td><output id="r48x24x24"></output></td>
+          </tr>
+          
+          <tr>
+            <td style="text-align:right;">Wood 50" x 32" x 32":</td>
+            <td><output id="r50x32x32"></output></td>
+          </tr>
+        </tbody>
+      </table>
+</div>
+
+</div> <!-- end main -->
+
+<!-- PapaParse -->
+<script>/* @license
+Papa Parse
+v5.4.1
+https://github.com/mholt/PapaParse
+License: MIT
+*/
+!function(e,t){"function"==typeof define&&define.amd?define([],t):"object"==typeof module&&"undefined"!=typeof exports?module.exports=t():e.Papa=t()}(this,function s(){"use strict";var f="undefined"!=typeof self?self:"undefined"!=typeof window?window:void 0!==f?f:{};var n=!f.document&&!!f.postMessage,o=f.IS_PAPA_WORKER||!1,a={},u=0,b={parse:function(e,t){var r=(t=t||{}).dynamicTyping||!1;J(r)&&(t.dynamicTypingFunction=r,r={});if(t.dynamicTyping=r,t.transform=!!J(t.transform)&&t.transform,t.worker&&b.WORKERS_SUPPORTED){var i=function(){if(!b.WORKERS_SUPPORTED)return!1;var e=(r=f.URL||f.webkitURL||null,i=s.toString(),b.BLOB_URL||(b.BLOB_URL=r.createObjectURL(new Blob(["var global = (function() { if (typeof self !== 'undefined') { return self; } if (typeof window !== 'undefined') { return window; } if (typeof global !== 'undefined') { return global; } return {}; })(); global.IS_PAPA_WORKER=true; ","(",i,")();"],{type:"text/javascript"})))),t=new f.Worker(e);var r,i;return t.onmessage=_,t.id=u++,a[t.id]=t}();return i.userStep=t.step,i.userChunk=t.chunk,i.userComplete=t.complete,i.userError=t.error,t.step=J(t.step),t.chunk=J(t.chunk),t.complete=J(t.complete),t.error=J(t.error),delete t.worker,void i.postMessage({input:e,config:t,workerId:i.id})}var n=null;b.NODE_STREAM_INPUT,"string"==typeof e?(e=function(e){if(65279===e.charCodeAt(0))return e.slice(1);return e}(e),n=t.download?new l(t):new p(t)):!0===e.readable&&J(e.read)&&J(e.on)?n=new g(t):(f.File&&e instanceof File||e instanceof Object)&&(n=new c(t));return n.stream(e)},unparse:function(e,t){var n=!1,_=!0,m=",",y="\r\n",s='"',a=s+s,r=!1,i=null,o=!1;!function(){if("object"!=typeof t)return;"string"!=typeof t.delimiter||b.BAD_DELIMITERS.filter(function(e){return-1!==t.delimiter.indexOf(e)}).length||(m=t.delimiter);("boolean"==typeof t.quotes||"function"==typeof t.quotes||Array.isArray(t.quotes))&&(n=t.quotes);"boolean"!=typeof t.skipEmptyLines&&"string"!=typeof t.skipEmptyLines||(r=t.skipEmptyLines);"string"==typeof t.newline&&(y=t.newline);"string"==typeof t.quoteChar&&(s=t.quoteChar);"boolean"==typeof t.header&&(_=t.header);if(Array.isArray(t.columns)){if(0===t.columns.length)throw new Error("Option columns is empty");i=t.columns}void 0!==t.escapeChar&&(a=t.escapeChar+s);("boolean"==typeof t.escapeFormulae||t.escapeFormulae instanceof RegExp)&&(o=t.escapeFormulae instanceof RegExp?t.escapeFormulae:/^[=+\-@\t\r].*$/)}();var u=new RegExp(Q(s),"g");"string"==typeof e&&(e=JSON.parse(e));if(Array.isArray(e)){if(!e.length||Array.isArray(e[0]))return h(null,e,r);if("object"==typeof e[0])return h(i||Object.keys(e[0]),e,r)}else if("object"==typeof e)return"string"==typeof e.data&&(e.data=JSON.parse(e.data)),Array.isArray(e.data)&&(e.fields||(e.fields=e.meta&&e.meta.fields||i),e.fields||(e.fields=Array.isArray(e.data[0])?e.fields:"object"==typeof e.data[0]?Object.keys(e.data[0]):[]),Array.isArray(e.data[0])||"object"==typeof e.data[0]||(e.data=[e.data])),h(e.fields||[],e.data||[],r);throw new Error("Unable to serialize unrecognized input");function h(e,t,r){var i="";"string"==typeof e&&(e=JSON.parse(e)),"string"==typeof t&&(t=JSON.parse(t));var n=Array.isArray(e)&&0<e.length,s=!Array.isArray(t[0]);if(n&&_){for(var a=0;a<e.length;a++)0<a&&(i+=m),i+=v(e[a],a);0<t.length&&(i+=y)}for(var o=0;o<t.length;o++){var u=n?e.length:t[o].length,h=!1,f=n?0===Object.keys(t[o]).length:0===t[o].length;if(r&&!n&&(h="greedy"===r?""===t[o].join("").trim():1===t[o].length&&0===t[o][0].length),"greedy"===r&&n){for(var d=[],l=0;l<u;l++){var c=s?e[l]:l;d.push(t[o][c])}h=""===d.join("").trim()}if(!h){for(var p=0;p<u;p++){0<p&&!f&&(i+=m);var g=n&&s?e[p]:p;i+=v(t[o][g],p)}o<t.length-1&&(!r||0<u&&!f)&&(i+=y)}}return i}function v(e,t){if(null==e)return"";if(e.constructor===Date)return JSON.stringify(e).slice(1,25);var r=!1;o&&"string"==typeof e&&o.test(e)&&(e="'"+e,r=!0);var i=e.toString().replace(u,a);return(r=r||!0===n||"function"==typeof n&&n(e,t)||Array.isArray(n)&&n[t]||function(e,t){for(var r=0;r<t.length;r++)if(-1<e.indexOf(t[r]))return!0;return!1}(i,b.BAD_DELIMITERS)||-1<i.indexOf(m)||" "===i.charAt(0)||" "===i.charAt(i.length-1))?s+i+s:i}}};if(b.RECORD_SEP=String.fromCharCode(30),b.UNIT_SEP=String.fromCharCode(31),b.BYTE_ORDER_MARK="\ufeff",b.BAD_DELIMITERS=["\r","\n",'"',b.BYTE_ORDER_MARK],b.WORKERS_SUPPORTED=!n&&!!f.Worker,b.NODE_STREAM_INPUT=1,b.LocalChunkSize=10485760,b.RemoteChunkSize=5242880,b.DefaultDelimiter=",",b.Parser=E,b.ParserHandle=r,b.NetworkStreamer=l,b.FileStreamer=c,b.StringStreamer=p,b.ReadableStreamStreamer=g,f.jQuery){var d=f.jQuery;d.fn.parse=function(o){var r=o.config||{},u=[];return this.each(function(e){if(!("INPUT"===d(this).prop("tagName").toUpperCase()&&"file"===d(this).attr("type").toLowerCase()&&f.FileReader)||!this.files||0===this.files.length)return!0;for(var t=0;t<this.files.length;t++)u.push({file:this.files[t],inputElem:this,instanceConfig:d.extend({},r)})}),e(),this;function e(){if(0!==u.length){var e,t,r,i,n=u[0];if(J(o.before)){var s=o.before(n.file,n.inputElem);if("object"==typeof s){if("abort"===s.action)return e="AbortError",t=n.file,r=n.inputElem,i=s.reason,void(J(o.error)&&o.error({name:e},t,r,i));if("skip"===s.action)return void h();"object"==typeof s.config&&(n.instanceConfig=d.extend(n.instanceConfig,s.config))}else if("skip"===s)return void h()}var a=n.instanceConfig.complete;n.instanceConfig.complete=function(e){J(a)&&a(e,n.file,n.inputElem),h()},b.parse(n.file,n.instanceConfig)}else J(o.complete)&&o.complete()}function h(){u.splice(0,1),e()}}}function h(e){this._handle=null,this._finished=!1,this._completed=!1,this._halted=!1,this._input=null,this._baseIndex=0,this._partialLine="",this._rowCount=0,this._start=0,this._nextChunk=null,this.isFirstChunk=!0,this._completeResults={data:[],errors:[],meta:{}},function(e){var t=w(e);t.chunkSize=parseInt(t.chunkSize),e.step||e.chunk||(t.chunkSize=null);this._handle=new r(t),(this._handle.streamer=this)._config=t}.call(this,e),this.parseChunk=function(e,t){if(this.isFirstChunk&&J(this._config.beforeFirstChunk)){var r=this._config.beforeFirstChunk(e);void 0!==r&&(e=r)}this.isFirstChunk=!1,this._halted=!1;var i=this._partialLine+e;this._partialLine="";var n=this._handle.parse(i,this._baseIndex,!this._finished);if(!this._handle.paused()&&!this._handle.aborted()){var s=n.meta.cursor;this._finished||(this._partialLine=i.substring(s-this._baseIndex),this._baseIndex=s),n&&n.data&&(this._rowCount+=n.data.length);var a=this._finished||this._config.preview&&this._rowCount>=this._config.preview;if(o)f.postMessage({results:n,workerId:b.WORKER_ID,finished:a});else if(J(this._config.chunk)&&!t){if(this._config.chunk(n,this._handle),this._handle.paused()||this._handle.aborted())return void(this._halted=!0);n=void 0,this._completeResults=void 0}return this._config.step||this._config.chunk||(this._completeResults.data=this._completeResults.data.concat(n.data),this._completeResults.errors=this._completeResults.errors.concat(n.errors),this._completeResults.meta=n.meta),this._completed||!a||!J(this._config.complete)||n&&n.meta.aborted||(this._config.complete(this._completeResults,this._input),this._completed=!0),a||n&&n.meta.paused||this._nextChunk(),n}this._halted=!0},this._sendError=function(e){J(this._config.error)?this._config.error(e):o&&this._config.error&&f.postMessage({workerId:b.WORKER_ID,error:e,finished:!1})}}function l(e){var i;(e=e||{}).chunkSize||(e.chunkSize=b.RemoteChunkSize),h.call(this,e),this._nextChunk=n?function(){this._readChunk(),this._chunkLoaded()}:function(){this._readChunk()},this.stream=function(e){this._input=e,this._nextChunk()},this._readChunk=function(){if(this._finished)this._chunkLoaded();else{if(i=new XMLHttpRequest,this._config.withCredentials&&(i.withCredentials=this._config.withCredentials),n||(i.onload=v(this._chunkLoaded,this),i.onerror=v(this._chunkError,this)),i.open(this._config.downloadRequestBody?"POST":"GET",this._input,!n),this._config.downloadRequestHeaders){var e=this._config.downloadRequestHeaders;for(var t in e)i.setRequestHeader(t,e[t])}if(this._config.chunkSize){var r=this._start+this._config.chunkSize-1;i.setRequestHeader("Range","bytes="+this._start+"-"+r)}try{i.send(this._config.downloadRequestBody)}catch(e){this._chunkError(e.message)}n&&0===i.status&&this._chunkError()}},this._chunkLoaded=function(){4===i.readyState&&(i.status<200||400<=i.status?this._chunkError():(this._start+=this._config.chunkSize?this._config.chunkSize:i.responseText.length,this._finished=!this._config.chunkSize||this._start>=function(e){var t=e.getResponseHeader("Content-Range");if(null===t)return-1;return parseInt(t.substring(t.lastIndexOf("/")+1))}(i),this.parseChunk(i.responseText)))},this._chunkError=function(e){var t=i.statusText||e;this._sendError(new Error(t))}}function c(e){var i,n;(e=e||{}).chunkSize||(e.chunkSize=b.LocalChunkSize),h.call(this,e);var s="undefined"!=typeof FileReader;this.stream=function(e){this._input=e,n=e.slice||e.webkitSlice||e.mozSlice,s?((i=new FileReader).onload=v(this._chunkLoaded,this),i.onerror=v(this._chunkError,this)):i=new FileReaderSync,this._nextChunk()},this._nextChunk=function(){this._finished||this._config.preview&&!(this._rowCount<this._config.preview)||this._readChunk()},this._readChunk=function(){var e=this._input;if(this._config.chunkSize){var t=Math.min(this._start+this._config.chunkSize,this._input.size);e=n.call(e,this._start,t)}var r=i.readAsText(e,this._config.encoding);s||this._chunkLoaded({target:{result:r}})},this._chunkLoaded=function(e){this._start+=this._config.chunkSize,this._finished=!this._config.chunkSize||this._start>=this._input.size,this.parseChunk(e.target.result)},this._chunkError=function(){this._sendError(i.error)}}function p(e){var r;h.call(this,e=e||{}),this.stream=function(e){return r=e,this._nextChunk()},this._nextChunk=function(){if(!this._finished){var e,t=this._config.chunkSize;return t?(e=r.substring(0,t),r=r.substring(t)):(e=r,r=""),this._finished=!r,this.parseChunk(e)}}}function g(e){h.call(this,e=e||{});var t=[],r=!0,i=!1;this.pause=function(){h.prototype.pause.apply(this,arguments),this._input.pause()},this.resume=function(){h.prototype.resume.apply(this,arguments),this._input.resume()},this.stream=function(e){this._input=e,this._input.on("data",this._streamData),this._input.on("end",this._streamEnd),this._input.on("error",this._streamError)},this._checkIsFinished=function(){i&&1===t.length&&(this._finished=!0)},this._nextChunk=function(){this._checkIsFinished(),t.length?this.parseChunk(t.shift()):r=!0},this._streamData=v(function(e){try{t.push("string"==typeof e?e:e.toString(this._config.encoding)),r&&(r=!1,this._checkIsFinished(),this.parseChunk(t.shift()))}catch(e){this._streamError(e)}},this),this._streamError=v(function(e){this._streamCleanUp(),this._sendError(e)},this),this._streamEnd=v(function(){this._streamCleanUp(),i=!0,this._streamData("")},this),this._streamCleanUp=v(function(){this._input.removeListener("data",this._streamData),this._input.removeListener("end",this._streamEnd),this._input.removeListener("error",this._streamError)},this)}function r(m){var a,o,u,i=Math.pow(2,53),n=-i,s=/^\s*-?(\d+\.?|\.\d+|\d+\.\d+)([eE][-+]?\d+)?\s*$/,h=/^((\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z)))$/,t=this,r=0,f=0,d=!1,e=!1,l=[],c={data:[],errors:[],meta:{}};if(J(m.step)){var p=m.step;m.step=function(e){if(c=e,_())g();else{if(g(),0===c.data.length)return;r+=e.data.length,m.preview&&r>m.preview?o.abort():(c.data=c.data[0],p(c,t))}}}function y(e){return"greedy"===m.skipEmptyLines?""===e.join("").trim():1===e.length&&0===e[0].length}function g(){return c&&u&&(k("Delimiter","UndetectableDelimiter","Unable to auto-detect delimiting character; defaulted to '"+b.DefaultDelimiter+"'"),u=!1),m.skipEmptyLines&&(c.data=c.data.filter(function(e){return!y(e)})),_()&&function(){if(!c)return;function e(e,t){J(m.transformHeader)&&(e=m.transformHeader(e,t)),l.push(e)}if(Array.isArray(c.data[0])){for(var t=0;_()&&t<c.data.length;t++)c.data[t].forEach(e);c.data.splice(0,1)}else c.data.forEach(e)}(),function(){if(!c||!m.header&&!m.dynamicTyping&&!m.transform)return c;function e(e,t){var r,i=m.header?{}:[];for(r=0;r<e.length;r++){var n=r,s=e[r];m.header&&(n=r>=l.length?"__parsed_extra":l[r]),m.transform&&(s=m.transform(s,n)),s=v(n,s),"__parsed_extra"===n?(i[n]=i[n]||[],i[n].push(s)):i[n]=s}return m.header&&(r>l.length?k("FieldMismatch","TooManyFields","Too many fields: expected "+l.length+" fields but parsed "+r,f+t):r<l.length&&k("FieldMismatch","TooFewFields","Too few fields: expected "+l.length+" fields but parsed "+r,f+t)),i}var t=1;!c.data.length||Array.isArray(c.data[0])?(c.data=c.data.map(e),t=c.data.length):c.data=e(c.data,0);m.header&&c.meta&&(c.meta.fields=l);return f+=t,c}()}function _(){return m.header&&0===l.length}function v(e,t){return r=e,m.dynamicTypingFunction&&void 0===m.dynamicTyping[r]&&(m.dynamicTyping[r]=m.dynamicTypingFunction(r)),!0===(m.dynamicTyping[r]||m.dynamicTyping)?"true"===t||"TRUE"===t||"false"!==t&&"FALSE"!==t&&(function(e){if(s.test(e)){var t=parseFloat(e);if(n<t&&t<i)return!0}return!1}(t)?parseFloat(t):h.test(t)?new Date(t):""===t?null:t):t;var r}function k(e,t,r,i){var n={type:e,code:t,message:r};void 0!==i&&(n.row=i),c.errors.push(n)}this.parse=function(e,t,r){var i=m.quoteChar||'"';if(m.newline||(m.newline=function(e,t){e=e.substring(0,1048576);var r=new RegExp(Q(t)+"([^]*?)"+Q(t),"gm"),i=(e=e.replace(r,"")).split("\r"),n=e.split("\n"),s=1<n.length&&n[0].length<i[0].length;if(1===i.length||s)return"\n";for(var a=0,o=0;o<i.length;o++)"\n"===i[o][0]&&a++;return a>=i.length/2?"\r\n":"\r"}(e,i)),u=!1,m.delimiter)J(m.delimiter)&&(m.delimiter=m.delimiter(e),c.meta.delimiter=m.delimiter);else{var n=function(e,t,r,i,n){var s,a,o,u;n=n||[",","\t","|",";",b.RECORD_SEP,b.UNIT_SEP];for(var h=0;h<n.length;h++){var f=n[h],d=0,l=0,c=0;o=void 0;for(var p=new E({comments:i,delimiter:f,newline:t,preview:10}).parse(e),g=0;g<p.data.length;g++)if(r&&y(p.data[g]))c++;else{var _=p.data[g].length;l+=_,void 0!==o?0<_&&(d+=Math.abs(_-o),o=_):o=_}0<p.data.length&&(l/=p.data.length-c),(void 0===a||d<=a)&&(void 0===u||u<l)&&1.99<l&&(a=d,s=f,u=l)}return{successful:!!(m.delimiter=s),bestDelimiter:s}}(e,m.newline,m.skipEmptyLines,m.comments,m.delimitersToGuess);n.successful?m.delimiter=n.bestDelimiter:(u=!0,m.delimiter=b.DefaultDelimiter),c.meta.delimiter=m.delimiter}var s=w(m);return m.preview&&m.header&&s.preview++,a=e,o=new E(s),c=o.parse(a,t,r),g(),d?{meta:{paused:!0}}:c||{meta:{paused:!1}}},this.paused=function(){return d},this.pause=function(){d=!0,o.abort(),a=J(m.chunk)?"":a.substring(o.getCharIndex())},this.resume=function(){t.streamer._halted?(d=!1,t.streamer.parseChunk(a,!0)):setTimeout(t.resume,3)},this.aborted=function(){return e},this.abort=function(){e=!0,o.abort(),c.meta.aborted=!0,J(m.complete)&&m.complete(c),a=""}}function Q(e){return e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}function E(j){var z,M=(j=j||{}).delimiter,P=j.newline,U=j.comments,q=j.step,N=j.preview,B=j.fastMode,K=z=void 0===j.quoteChar||null===j.quoteChar?'"':j.quoteChar;if(void 0!==j.escapeChar&&(K=j.escapeChar),("string"!=typeof M||-1<b.BAD_DELIMITERS.indexOf(M))&&(M=","),U===M)throw new Error("Comment character same as delimiter");!0===U?U="#":("string"!=typeof U||-1<b.BAD_DELIMITERS.indexOf(U))&&(U=!1),"\n"!==P&&"\r"!==P&&"\r\n"!==P&&(P="\n");var W=0,H=!1;this.parse=function(i,t,r){if("string"!=typeof i)throw new Error("Input must be a string");var n=i.length,e=M.length,s=P.length,a=U.length,o=J(q),u=[],h=[],f=[],d=W=0;if(!i)return L();if(j.header&&!t){var l=i.split(P)[0].split(M),c=[],p={},g=!1;for(var _ in l){var m=l[_];J(j.transformHeader)&&(m=j.transformHeader(m,_));var y=m,v=p[m]||0;for(0<v&&(g=!0,y=m+"_"+v),p[m]=v+1;c.includes(y);)y=y+"_"+v;c.push(y)}if(g){var k=i.split(P);k[0]=c.join(M),i=k.join(P)}}if(B||!1!==B&&-1===i.indexOf(z)){for(var b=i.split(P),E=0;E<b.length;E++){if(f=b[E],W+=f.length,E!==b.length-1)W+=P.length;else if(r)return L();if(!U||f.substring(0,a)!==U){if(o){if(u=[],I(f.split(M)),F(),H)return L()}else I(f.split(M));if(N&&N<=E)return u=u.slice(0,N),L(!0)}}return L()}for(var w=i.indexOf(M,W),R=i.indexOf(P,W),C=new RegExp(Q(K)+Q(z),"g"),S=i.indexOf(z,W);;)if(i[W]!==z)if(U&&0===f.length&&i.substring(W,W+a)===U){if(-1===R)return L();W=R+s,R=i.indexOf(P,W),w=i.indexOf(M,W)}else if(-1!==w&&(w<R||-1===R))f.push(i.substring(W,w)),W=w+e,w=i.indexOf(M,W);else{if(-1===R)break;if(f.push(i.substring(W,R)),D(R+s),o&&(F(),H))return L();if(N&&u.length>=N)return L(!0)}else for(S=W,W++;;){if(-1===(S=i.indexOf(z,S+1)))return r||h.push({type:"Quotes",code:"MissingQuotes",message:"Quoted field unterminated",row:u.length,index:W}),T();if(S===n-1)return T(i.substring(W,S).replace(C,z));if(z!==K||i[S+1]!==K){if(z===K||0===S||i[S-1]!==K){-1!==w&&w<S+1&&(w=i.indexOf(M,S+1)),-1!==R&&R<S+1&&(R=i.indexOf(P,S+1));var O=A(-1===R?w:Math.min(w,R));if(i.substr(S+1+O,e)===M){f.push(i.substring(W,S).replace(C,z)),i[W=S+1+O+e]!==z&&(S=i.indexOf(z,W)),w=i.indexOf(M,W),R=i.indexOf(P,W);break}var x=A(R);if(i.substring(S+1+x,S+1+x+s)===P){if(f.push(i.substring(W,S).replace(C,z)),D(S+1+x+s),w=i.indexOf(M,W),S=i.indexOf(z,W),o&&(F(),H))return L();if(N&&u.length>=N)return L(!0);break}h.push({type:"Quotes",code:"InvalidQuotes",message:"Trailing quote on quoted field is malformed",row:u.length,index:W}),S++}}else S++}return T();function I(e){u.push(e),d=W}function A(e){var t=0;if(-1!==e){var r=i.substring(S+1,e);r&&""===r.trim()&&(t=r.length)}return t}function T(e){return r||(void 0===e&&(e=i.substring(W)),f.push(e),W=n,I(f),o&&F()),L()}function D(e){W=e,I(f),f=[],R=i.indexOf(P,W)}function L(e){return{data:u,errors:h,meta:{delimiter:M,linebreak:P,aborted:H,truncated:!!e,cursor:d+(t||0)}}}function F(){q(L()),u=[],h=[]}},this.abort=function(){H=!0},this.getCharIndex=function(){return W}}function _(e){var t=e.data,r=a[t.workerId],i=!1;if(t.error)r.userError(t.error,t.file);else if(t.results&&t.results.data){var n={abort:function(){i=!0,m(t.workerId,{data:[],errors:[],meta:{aborted:!0}})},pause:y,resume:y};if(J(r.userStep)){for(var s=0;s<t.results.data.length&&(r.userStep({data:t.results.data[s],errors:t.results.errors,meta:t.results.meta},n),!i);s++);delete t.results}else J(r.userChunk)&&(r.userChunk(t.results,n,t.file),delete t.results)}t.finished&&!i&&m(t.workerId,t.results)}function m(e,t){var r=a[e];J(r.userComplete)&&r.userComplete(t),r.terminate(),delete a[e]}function y(){throw new Error("Not implemented.")}function w(e){if("object"!=typeof e||null===e)return e;var t=Array.isArray(e)?[]:{};for(var r in e)t[r]=w(e[r]);return t}function v(e,t){return function(){e.apply(t,arguments)}}function J(e){return"function"==typeof e}return o&&(f.onmessage=function(e){var t=e.data;void 0===b.WORKER_ID&&t&&(b.WORKER_ID=t.workerId);if("string"==typeof t.input)f.postMessage({workerId:b.WORKER_ID,results:b.parse(t.input,t.config),finished:!0});else if(f.File&&t.input instanceof File||t.input instanceof Object){var r=b.parse(t.input,t.config);r&&f.postMessage({workerId:b.WORKER_ID,results:r,finished:!0})}}),(l.prototype=Object.create(h.prototype)).constructor=l,(c.prototype=Object.create(h.prototype)).constructor=c,(p.prototype=Object.create(p.prototype)).constructor=p,(g.prototype=Object.create(h.prototype)).constructor=g,b});</script>
+
+<script>
+/* ---------------- Hiding the calculate buttons ---------------- */
+// Toggle calculate button rows/containers when clicking the headers
+document.querySelectorAll(".calcHeader").forEach(header => {
+  header.addEventListener("click", () => {
+    const section = header.closest(".calc-section");
+
+    // Check for a row first
+    const rows = section.querySelectorAll(".calcButtonRow");
+    rows.forEach(row => {row.style.display = row.style.display === "none" ? "table-row" : "none";});
+
+    // Or check for a container (for CALC 2 style)
+    const container = section.querySelector(".calcButtonContainer");
+    if (container) {
+      container.style.display = container.style.display === "none" ? "inline-block" : "none";
+    }
+  });
+});
+
+/* ---------------- Sidebar behavior ---------------- */
+function openNav() {
+  document.getElementById("mySidenav").style.width = "250px";
+  document.getElementById("main").style.marginLeft = "250px";
+  document.getElementById("menuButton").style.left = "250px"; // slide right
+}
+
+function closeNav() {
+  document.getElementById("mySidenav").style.width = "0";
+  document.getElementById("main").style.marginLeft = "0";
+  document.getElementById("menuButton").style.left = "0";     // slide back
+}
+function showCalc(id) {
+    // hide all, then show chosen
+    document.querySelectorAll(".calc-section").forEach(s => s.style.display = "none");
+    document.getElementById(id).style.display = "block";
+
+    // highlight active link (exact match only, but still persistent)
+    document.querySelectorAll(".sidenav a").forEach(a => {
+        a.classList.remove("active");
+        const onclick = a.getAttribute("onclick") || "";
+        const match = onclick.match(/showCalc\('([^']+)'\)/); // extract the id inside showCalc('')
+        if (match && match[1] === id) {
+            a.classList.add("active");
+        }
+    });
+
+    // auto-close (mobile-friendly)
+    closeNav();
+    
+    // scroll to top
+    window.scrollTo({
+        top: 0,
+        behavior: "auto" // change to "auto" if you don’t want animation
+    });
+}
+window.onload = function() {
+	showCalc('calc1'); // default section + highlight
+};
+
+/* ---------------- Theme toggle ---------------- */
+const themeToggleBtn = document.getElementById("themeToggle");
+themeToggleBtn.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    document.body.classList.toggle("light");
+
+    // Switch icon
+    if (document.body.classList.contains("dark")) {
+        themeToggleBtn.textContent = "☀️"; 
+    } else {
+        themeToggleBtn.textContent = "🌙";
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!document.body.classList.contains('light') && !document.body.classList.contains('dark')) {
+    document.body.classList.add('dark'); // force default
+  }
+});
+
+/* ---------------- CSV Data ---------------- */
+const plasticCSV = `Material,SG,E
+FEP 100,2.17,2.10
+Foam 0.55,0.55,
+Foam 0.6,0.6,
+HDPE DGDK-3479,0.96,2.56
+HDPE LR 5900-00,0.95,2.32
+PP SE-012,0.94,
+HDPP - 1510 PC,0.94,2.10
+Hytrel 4069,1.14,
+Hytrel 5556,1.20,
+LDPE 960000,0.92,2.25
+LDPE-0588,0.93,
+LDPP SE-191,0.903,
+Nylon,1.08,2.80
+PU 58887,1.12,
+PFA 100,2.17,2.10
+PVC 15900,1.38,3.60
+SCPE YR-92126,1.13,
+Surlyn,0.96,
+Teflon FEP 100,2.15,2.10
+Tefzel HT-2181,1.70,2.20
+TPE 101-80,0.96,
+TPE 5280/5490,0.89,
+TPE 7982,0.79,
+TPR,0.88 - 1.26,
+TPX,0.84,2.30
+XPLO,1.40,
+PU 58219,1.14,
+PU 58202 ZHF,1.23,
+Neoprene,1.31,`;
+
+const armorCSV = `Wire OD,GEIPS,GIPS
+0.010,23.1,20.3
+0.011,27.8,24.5
+0.012,33,29.1
+0.013,38.5,34.1
+0.014,44.6,39.4
+0.015,50.9,45.2
+0.016,57.6,51.3
+0.017,64.9,57.9
+0.018,72.5,64.9
+0.019,80.5,72
+0.020,88.9,79.8
+0.021,99.7,88
+0.022,107,96.2
+0.023,117,105
+0.024,127,114
+0.025,138,124
+0.026,147,134
+0.027,160,144
+0.028,171,155
+0.029,183,166
+0.030,195,177
+0.031,208,189
+0.032,221,201
+0.033,235,214
+0.034,250,227
+0.035,264,241
+0.036,278,253
+0.037,294,268
+0.038,309,282
+0.039,326,297
+0.040,342,312
+0.041,360,327
+0.042,376,344
+0.043,395,360
+0.044,413,377
+0.045,431,393
+0.046,450,410
+0.047,470,429
+0.048,490,447
+0.049,509,466
+0.050,530,483
+0.051,551,503
+0.052,573,522
+0.053,594,543
+0.054,616,563
+0.055,630,582
+0.056,662,603
+0.057,683,625
+0.058,710,647
+0.059,734,670
+0.060,758,690
+0.061,782,713
+0.062,807,737
+0.063,833,761
+0.064,859,785
+0.065,886,806
+0.066,913,831
+0.067,941,857
+0.068,968,882
+0.069,996,909
+0.070,1020,935
+0.071,1050,958
+0.072,1080,985
+0.073,1110,1010
+0.074,1140,1040
+0.075,1170,1070
+0.076,1200,1100
+0.077,1230,1120
+0.078,1260,1150
+0.079,1300,1180
+0.080,1330,1210
+0.081,1360,1240
+0.082,1390,1270
+0.083,1430,1300
+0.084,1460,1330
+0.085,1490,1360
+0.086,1530,1390
+0.087,1560,1430
+0.088,1600,1460
+0.089,1630,1490
+0.090,1670,1520
+0.091,1710,1550
+0.092,1740,1590
+0.093,1780,1620
+0.094,1820,1660
+0.095,1850,1690
+0.096,1890,1730
+0.097,1930,1760
+0.098,1970,1800
+0.099,2010,1830
+0.100,2050,1870
+0.101,2090,1910
+0.102,2130,1940
+0.103,2170,1970
+0.104,2210,2010
+0.105,2250,2050
+0.106,2290,2090
+0.107,2330,2130
+0.108,2380,2170
+0.109,2420,2210
+0.110,2460,2240`;
+
+const conductorCSV = `Material,CondOD,DCResistance,Weight
+1 AWG 1 Strand,0.2893,0.1239,253.0
+2 AWG 1 Strand,0.2576,0.1563,201.0
+2 AWG 19 Strand,0.292,0.18,205.0
+2 AWG 665 Strand,0.338,0.18,213.0
+3 AWG 1 Strand,0.2294,0.1971,159.0
+4 AWG 1 Strand,0.2043,0.2485,126.0
+4 AWG 133 Strand,0.269,0.266,138.47
+4 AWG 420 Strand,0.257,0.26,140.0
+5 AWG 1 Strand,0.1819,0.3134,100.0
+6 AWG 1 Strand,0.162,0.3952,79.4
+6 AWG 19 Strand,0.186,0.42,81.1
+6 AWG 133 Strand,0.213,0.422,87.14
+6 AWG 266 Strand,0.204,0.42,87.0
+7 AWG 1 Strand,0.1443,0.4981,63.0
+8 AWG 1 Strand,0.1285,0.6281,50.0
+8 AWG 19 Strand,0.144,0.7,50.0
+8 AWG 133 Strand,0.169,0.667,55.18
+8 AWG 168 Strand,0.174,0.66,53.1
+9 AWG 1 Strand,0.1144,0.7925,39.6
+9 AWG 37 Strand,0.141,0.743,46.26
+9 AWG 133 Strand,0.15,0.851,43.22
+10 AWG 1 Strand,0.1019,0.9988,31.4
+10 AWG 19 Strand,0.117,1.0,37.63
+10 AWG 37 Strand,0.111,1.188,28.95
+10 AWG 105 Strand,0.091,1.05,33.1
+11 AWG 1 Strand,0.0907,1.26,24.9
+11 AWG 19 Strand,0.101,1.434,23.75
+11 AWG 37 Strand,0.099,1.489,23.09
+12 AWG 1 Strand,0.0808,1.59,19.8
+12 AWG 19 Strand,0.09,1.808,18.84
+12 AWG 37 Strand,0.088,1.892,18.16
+12 AWG 65 Strand,0.091,1.69,20.8
+13 AWG 1 Strand,0.072,2.0,15.7
+13 AWG 19 Strand,0.08,2.291,14.86
+14 AWG 1 Strand,0.0641,2.52,12.4
+14 AWG 7 Strand,0.076,2.433,13.87
+14 AWG 19 Strand,0.071,2.873,11.86
+14 AWG 37 Strand,0.079,2.352,14.62
+14 AWG 41 Strand,0.069,2.68,12.9
+15 AWG 1 Strand,0.0571,3.18,9.87
+15 AWG 7 Strand,0.068,3.049,11.06
+15 AWG 19 Strand,0.063,3.649,9.33
+16 AWG 1 Strand,0.0508,4.02,7.81
+16 AWG 7 Strand,0.06,3.854,8.75
+16 AWG 19 Strand,0.055,4.536,7.51
+16 AWG 26 Strand,0.06,4.23,8.15
+17 AWG 1 Strand,0.0453,5.05,6.21
+17 AWG 7 Strand,0.054,4.86,6.94
+18 AWG 1 Strand,0.0403,6.39,4.92
+18 AWG 7 Strand,0.048,6.159,5.48
+18 AWG 16 Strand,0.046,6.88,5.01
+18 AWG 19 Strand,0.048,5.793,5.88
+19 AWG 1 Strand,0.0359,8.06,3.9
+19 AWG 7 Strand,0.043,7.722,4.37
+19 AWG 19 Strand,0.045,7.331,4.66
+20 AWG 1 Strand,0.032,10.1,3.1
+20 AWG 7 Strand,0.038,9.808,3.44
+20 AWG 10 Strand,0.036,10.9,3.14
+20 AWG 19 Strand,0.04,9.096,3.76
+21 AWG 1 Strand,0.0285,12.8,2.64
+21 AWG 7 Strand,0.034,12.195,2.77
+21 AWG 19 Strand,0.036,11.585,2.96
+22 AWG 1 Strand,0.0253,16.2,1.94
+22 AWG 7 Strand,0.03,15.572,2.17
+22 AWG 19 Strand,0.032,14.768,2.33
+23 AWG 1 Strand,0.0226,20.3,1.55
+23 AWG 7 Strand,0.027,19.706,1.72
+23 AWG 19 Strand,0.028,18.766,1.84
+24 AWG 1 Strand,0.0201,25.7,1.22
+24 AWG 7 Strand,0.024,24.452,1.39
+24 AWG 19 Strand,0.025,23.643,1.47
+25 AWG 1 Strand,0.0179,32.4,0.97
+25 AWG 7 Strand,0.021,31.143,1.09
+25 AWG 19 Strand,0.023,29.322,1.19
+26 AWG 1 Strand,0.0159,41.0,0.765
+26 AWG 7 Strand,0.019,39.699,0.86
+26 AWG 19 Strand,0.02,37.323,0.94
+27 AWG 1 Strand,0.0142,51.4,0.61
+27 AWG 7 Strand,0.017,50.447,0.68
+28 AWG 1 Strand,0.0126,65.3,0.481
+28 AWG 7 Strand,0.015,63.558,0.54
+29 AWG 1 Strand,0.0113,81.2,0.387
+29 AWG 7 Strand,0.014,78.823,0.44
+30 AWG 1 Strand,0.01,104.0,0.303
+30 AWG 7 Strand,0.012,100.33,0.35
+30 AWG 19 Strand,0.012,nan,0.36
+31 AWG 1 Strand,0.0089,131.0,0.24
+32 AWG 1 Strand,0.008,162.0,0.194
+32 AWG 7 Strand,0.008,nan,0.21
+32 AWG 19 Strand,0.009,nan,0.23
+33 AWG 1 Strand,0.0071,206.0,0.153
+34 AWG 1 Strand,0.0063,261.0,0.12
+34 AWG 7 Strand,0.008,nan,0.13
+35 AWG 1 Strand,0.0056,331.0,0.0949
+36 AWG 1 Strand,0.005,415.0,0.0757
+36 AWG 7 Strand,0.006,nan,0.08
+37 AWG 1 Strand,0.0045,512.0,0.0613
+38 AWG 1 Strand,0.004,648.0,0.0484
+39 AWG 1 Strand,0.0035,847.0,0.0371
+40 AWG 1 Strand,0.0031,1080.0,0.0291
+1/0 AWG 1 Strand,0.3249,0.0983,319.0
+1/0 AWG 37 Strand,0.37,0.11,326.0
+2/0 AWG 1 Strand,0.3048,0.0779,403.0
+2/0 AWG 37 Strand,0.42,0.09,411.0
+3/0 AWG 1 Strand,0.4096,0.0618,508.0
+3/0 AWG 37 Strand,0.47,0.075,518.0
+4/0 AWG 1 Strand,0.46,0.049,641.0`;
+
+const braidData = [
+  { name: "AWG 30 B/C", type: "Copper",  strengthEnd: 2.8,  wireOD: 0.01,   sg: 8.89 , weight: 0},
+  { name: "AWG 32 B/C", type: "Copper",  strengthEnd: 1.8,  wireOD: 0.008,  sg: 8.89 , weight: 0},
+  { name: "AWG 34 B/C", type: "Copper",  strengthEnd: 1.1,  wireOD: 0.0063, sg: 8.89 , weight: 0},
+  { name: "AWG 36 B/C", type: "Copper",  strengthEnd: 0.69, wireOD: 0.005,  sg: 8.89 , weight: 0},
+  { name: "AWG 38 B/C", type: "Copper",  strengthEnd: 0.44, wireOD: 0.004,  sg: 8.89 , weight: 0},
+  { name: "Dacron 1324", type: "Textile", strengthEnd: 0, wireOD: 0.015,  sg: 1.06 , weight: 0.106},
+  { name: "Dacron 330", type: "Textile", strengthEnd: 0, wireOD: 0.026,  sg: 1.06 , weight: 0.278},
+  { name: "Kevlar - K29", type: "Textile", strengthEnd: 47, wireOD: 0.018,  sg: 1.44 , weight: 0.123},
+  { name: "Kevlar 49-1420-978", type: "Textile", strengthEnd: 47, wireOD: 0.0174, sg: 1.45 , weight: 0.117},
+  { name: "Vectran", type: "Textile", strengthEnd: 55, wireOD: 0.018, sg: 1.4 , weight: 0.13},
+  { name: "Zylon", type: "Textile", strengthEnd: 85, wireOD: 0.0174, sg: 1.56 , weight: 0.13}
+];
+
+const braidTypeArray = [
+  "36 - BB Copper",
+  "24 - Copper",
+  "16 - Copper",
+  "36 - Textile",
+  "32 - Textile",
+  "24 - Textile",
+  "16 - Textile"
+];
+// ------------------ Initialization helpers ------------------
+let domReady = false;
+let plasticParsed = false, armorParsed = false, conductorParsed = false;
+let plasticInitialized = false, armorInitialized = false, conductorInitialized = false;
+let listenersAttached = false;
+
+// default plastic column names (matching your CSV)
+let plasticCol1 = "Material", plasticCol2 = "SG", plasticColE = "E";
+
+// data containers
+let plasticData = [], condPlasticData = [];
+let armorData = [];
+let conductorData = [];
+
+// DOM ready flag
+document.addEventListener('DOMContentLoaded', () => {
+  domReady = true;
+  initializeUI();
+});
+
+// call this whenever parsers finish to attempt UI init
+function initializeUI() {
+  if (!domReady) return;
+
+  // populate plastic-based dropdowns once
+  if (plasticParsed && !plasticInitialized) {
+    populateExtrusionDropdown();
+    populatePressureExtrusionDropdown();
+    populateBouyancyDropdown();
+    populateBouyancyDropdown2();
+    populateCondPlasticDropdown(); // conductor-specific plastics (E present)
+    plasticInitialized = true;
+  }
+
+  // armor
+  if (armorParsed && !armorInitialized) {
+    // update lookup and calculation state (listeners will be attached below)
+    updateCompBS();
+    myArmorFunction();
+    armorInitialized = true;
+  }
+
+  // conductor
+  if (conductorParsed && !conductorInitialized) {
+    populateConductorDropdown();
+    conductorInitialized = true;
+  }
+
+  // attach general listeners once
+  if (!listenersAttached) {
+    attachGeneralListeners();
+    listenersAttached = true;
+  }
+}
+
+// ------------------ CSV parsing (once each) ------------------
+
+// PLASTIC
+Papa.parse(plasticCSV, {
+  header: true,
+  skipEmptyLines: true,
+  complete: res => {
+    plasticData = res.data.filter(r => Object.values(r).some(v => v !== ""));
+    // create plastics array used by CALC 5 (only rows with E)
+    condPlasticData = plasticData.filter(r => r[plasticColE] && r[plasticColE].toString().trim() !== "");
+    plasticParsed = true;
+    initializeUI();
+  }
+});
+
+// ARMOR
+Papa.parse(armorCSV, {
+  header: true,
+  dynamicTyping: true,
+  skipEmptyLines: true,
+  complete: res => {
+    armorData = res.data.filter(r => Object.values(r).some(v => v !== ""));
+    armorParsed = true;
+    initializeUI();
+  }
+});
+
+// CONDUCTOR
+Papa.parse(conductorCSV, {
+  header: true,
+  skipEmptyLines: true,
+  complete: res => {
+    conductorData = res.data.filter(r => Object.values(r).some(v => v !== ""));
+    conductorParsed = true;
+    initializeUI();
+  }
+});
+
+// ------------------ Attach generic listeners safely ------------------
+function attachGeneralListeners() {
+  // helper to safely attach event listeners
+  function on(id, event, fn) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(event, fn);
+  }
+
+  // CALC1 auto inputs
+  ['NumOfGroup','NumInGroup','ID','OD','angle'].forEach(id => on(id, 'input', tryAutoExtrusionUpdate));
+  on('sgSlider','input', tryAutoExtrusionUpdate);
+
+  // CALC2 armor inputs -> update comp and recalc
+  ['L1WireOD','L2WireOD','CoreOD','GoalBS','SF','L1LayLength','L2LayLength','L1CompNum','L2CompNum']
+    .forEach(id => on(id, 'input', () => { updateCompBS(); myArmorFunction(); }));
+  on('dropdownArmor', 'change', () => { updateCompBS(); myArmorFunction(); });
+
+  // CALC3 inputs
+  ['NumOfGroup3','NumInGroup3','FOD','fullAngle',
+   'C1OD','C1Num','C1Angle','C2OD','C2Num','C2Angle',
+   'C3OD','C3Num','C3Angle','C4OD','C4Num','C4Angle']
+    .forEach(id => on(id, 'input', tryAutoPressureExtrusionUpdate));
+  on('sgSlider3', 'input', tryAutoPressureExtrusionUpdate);
+
+  // CALC4 inputs
+  ['BCoreOD','BFinalOD','BCoreWeight'].forEach(id => on(id, 'input', tryAutoBouyancyUpdate));
+  on('sgSlider4', 'input', tryAutoBouyancyUpdate);
+
+  ['BCoreOD2','BCoreWeight2','BDesiredWeight2'].forEach(id => on(id, 'input', tryAutoBouyancyUpdate2));
+  on('sgSlider4', 'input', tryAutoBouyancyUpdate2);
+
+  // CALC5 conductor inputs
+  on('condNomWall', 'input', tryAutoConductorUpdate);
+  // conductorDropdown & condPlasticDropdown listeners are attached inside their populate* functions (safe)
+  
+  // CALC14 reel inputs -> autocalculate
+  ['reelCableOD']
+    .forEach(id => on(id, 'input', tryAutoReelUpdate));
+  
+  ['reelCableOD','reelClearance','reelFlange','reelWidth','reelDrum','reelMinBend']
+    .forEach(id => on(id, 'input', tryAutoCustomReelUpdate));
+
+}
+
+// ------------------ Generic helpers ------------------
+
+/**
+ * Populates a dropdown with plastic materials from plasticData.
+ * Reusable for CALC1, CALC3, CALC4, etc.
+ * 
+ * @param {Object} opts
+ * @param {string} opts.dropdownId - The id of the <select> element.
+ * @param {Function} opts.changeHandler - Function to run on change.
+ * @param {Function} [opts.autoUpdate] - Optional auto-update function.
+ * @param {Array<{value: string, text: string}>} [opts.extraOptions=[]] - Extra options to append.
+ * @param {string} [opts.defaultText] - If provided, pre-selects the option with this text.
+ */
+function populatePlasticDropdown({ dropdownId, changeHandler, autoUpdate, extraOptions = [], defaultText }) {
+  const dropdown = document.getElementById(dropdownId);
+  if (!dropdown || !plasticData) return;
+
+  dropdown.innerHTML = `<option value="">-- Select an option --</option>`;
+
+  // normal CSV population
+  plasticData.forEach(row => {
+    const opt = document.createElement('option');
+    opt.value = (row[plasticCol2] != null) ? String(row[plasticCol2]) : "";
+    opt.textContent = (row[plasticCol1] != null) ? String(row[plasticCol1]) : "";
+    dropdown.appendChild(opt);
+  });
+
+  // append extra options (if any)
+  extraOptions.forEach(extra => {
+    const opt = document.createElement('option');
+    opt.value = extra.value;
+    opt.textContent = extra.text;
+    dropdown.appendChild(opt);
+  });
+
+  // set default option by text (if provided)
+  if (defaultText) {
+    const defaultOpt = Array.from(dropdown.options).find(opt => opt.textContent === defaultText);
+    if (defaultOpt) {
+      dropdown.value = defaultOpt.value;
+      changeHandler();
+      if (autoUpdate) autoUpdate();
+    }
+  }
+
+  // bind events
+  dropdown.addEventListener('change', () => {
+    changeHandler();
+    if (autoUpdate) autoUpdate();
+  });
+}
+
+// ---------------- CALC 1: EXTRUSION ----------------
+let selectedSG = null; // current numeric SG for CALC1
+
+function populateExtrusionDropdown() {
+  populatePlasticDropdown({
+    dropdownId: 'dropdown',
+    changeHandler: handleMaterialChange,
+    autoUpdate: tryAutoExtrusionUpdate
+  });
+}
+
+function handleMaterialChange() {
+  const dropdown = document.getElementById('dropdown');
+  if (!dropdown) { selectedSG = null; return; }
+  const sgRaw = (dropdown.value || "").toString().trim();
+
+  const sliderContainer = document.getElementById('sgSliderContainer');
+  const slider = document.getElementById('sgSlider');
+  const sliderValue = document.getElementById('sgSliderValue');
+
+  if (!sgRaw) {
+    selectedSG = null;
+    if (sliderContainer) sliderContainer.style.display = 'none';
+    if (sliderValue) sliderValue.textContent = '';
+    return;
+  }
+
+  const normalized = sgRaw.replace(',', '.').replace(/\s+/g, ' ').trim();
+
+  if (normalized.includes('-')) {
+    const parts = normalized.split('-').map(s => parseFloat(s.replace(/[^\d\.\-]/g, '')));
+    const min = parts[0], max = parts[1];
+    if (!isNaN(min) && !isNaN(max)) {
+      const mid = parseFloat(((min + max) / 2).toFixed(2));
+      if (slider) { slider.min = min; slider.max = max; slider.step = 0.01; slider.value = mid; }
+      selectedSG = mid;
+      if (sliderValue) sliderValue.textContent = mid.toFixed(2);
+      if (sliderContainer) sliderContainer.style.display = 'block';
+      if (slider) slider.oninput = function() {
+        selectedSG = parseFloat(this.value);
+        if (sliderValue) sliderValue.textContent = parseFloat(this.value).toFixed(2);
+        tryAutoExtrusionUpdate();
+      };
+      return;
+    }
+  }
+
+  const num = parseFloat(normalized);
+  selectedSG = isNaN(num) ? 1 : num;
+  if (sliderContainer) sliderContainer.style.display = 'none';
+  if (sliderValue) sliderValue.textContent = (typeof selectedSG.toFixed === 'function') ? selectedSG.toFixed(2) : String(selectedSG);
+}
+
+function myExtrudeFunction() {
+  // explicit guards
+  if (selectedSG === null) return;
+
+  const NumOfGroup = parseFloat(document.getElementById('NumOfGroup')?.value);
+  const NumInGroup = parseFloat(document.getElementById('NumInGroup')?.value);
+  const ID = parseFloat(document.getElementById('ID')?.value);
+  const OD = parseFloat(document.getElementById('OD')?.value);
+  const angle = parseFloat(document.getElementById('angle')?.value);
+
+  if ([NumOfGroup, NumInGroup, ID, OD, angle].some(v => isNaN(v))) return;
+
+  const angleRad = angle * Math.PI / 180;
+  const extrusionWeight = (NumOfGroup * NumInGroup * 340.5 * selectedSG * (Math.pow(OD,2) - Math.pow(ID,2))) / Math.cos(angleRad);
+  const extrusionNomWall = (OD - ID) / 2;
+
+  const wOut = document.getElementById('extrusionWeight');
+  const nOut = document.getElementById('extrusionNomWall');
+  if (wOut) wOut.textContent = extrusionWeight.toFixed(2);
+  if (nOut) nOut.textContent = extrusionNomWall.toFixed(3);
+}
+
+function allExtrusionInputsFilled() {
+  return document.getElementById('dropdown')?.value !== "" &&
+         selectedSG !== null &&
+         document.getElementById('NumOfGroup')?.value !== "" &&
+         document.getElementById('NumInGroup')?.value !== "" &&
+         document.getElementById('ID')?.value !== "" &&
+         document.getElementById('OD')?.value !== "" &&
+         document.getElementById('angle')?.value !== "";
+}
+
+function tryAutoExtrusionUpdate() {
+  if (allExtrusionInputsFilled()) myExtrudeFunction();
+}
+
+// ---------------- CALC 2: ARMOR ----------------
+function updateCompBS() {
+  const armorType = document.getElementById('dropdownArmor')?.value;
+  const L1val = parseFloat(document.getElementById('L1WireOD')?.value);
+  const L2val = parseFloat(document.getElementById('L2WireOD')?.value);
+
+  if (!armorData || armorData.length === 0) {
+    const l1out = document.getElementById('L1CompBS'), l2out = document.getElementById('L2CompBS');
+    if (l1out) l1out.textContent = 'N/A';
+    if (l2out) l2out.textContent = 'N/A';
+    return;
+  }
+
+  const L1match = armorData.find(r => r['Wire OD'] === parseFloat(L1val?.toFixed(3)));
+  const L2match = armorData.find(r => r['Wire OD'] === parseFloat(L2val?.toFixed(3)));
+
+  const l1out = document.getElementById('L1CompBS'), l2out = document.getElementById('L2CompBS');
+  if (l1out) l1out.textContent = L1match ? String(L1match[armorType]) : 'N/A';
+  if (l2out) l2out.textContent = L2match ? String(L2match[armorType]) : 'N/A';
+}
+
+function myArmorFunction() {
+  const CoreOD = parseFloat(document.getElementById('CoreOD')?.value);
+  const GoalBS = parseFloat(document.getElementById('GoalBS')?.value);
+  const SF = parseFloat(document.getElementById('SF')?.value);
+  const L1WireOD = parseFloat(document.getElementById('L1WireOD')?.value);
+  const L2WireOD = parseFloat(document.getElementById('L2WireOD')?.value);
+  const L1CompBS = parseFloat(document.getElementById('L1CompBS')?.textContent) || NaN;
+  const L2CompBS = parseFloat(document.getElementById('L2CompBS')?.textContent) || NaN;
+  const L1LayLength = parseFloat(document.getElementById('L1LayLength')?.value);
+  const L2LayLength = parseFloat(document.getElementById('L2LayLength')?.value);
+  const L1CompNum = parseFloat(document.getElementById('L1CompNum')?.value);
+  const L2CompNum = parseFloat(document.getElementById('L2CompNum')?.value);
+
+  if ([CoreOD, GoalBS, SF, L1WireOD, L2WireOD, L1LayLength, L2LayLength, L1CompNum, L2CompNum].some(v => isNaN(v))) {
+    return;
+  }
+
+  let L1Angle = Math.atan(((CoreOD + L1WireOD) * Math.PI) / L1LayLength) * (180 / Math.PI);
+  let L2Angle = Math.atan(((CoreOD + 2 * L1WireOD + L2WireOD) * Math.PI) / L2LayLength) * (180 / Math.PI);
+
+  (document.getElementById('L1Angle')).textContent = L1Angle.toFixed(3) + "°";
+  (document.getElementById('L2Angle')).textContent = L2Angle.toFixed(3) + "°";
+
+  let L1MaxEnds = Math.pow(
+      (Math.asin(L1WireOD / ((L1WireOD + CoreOD) * Math.cos(L1Angle * Math.PI / 180))) * 180 / Math.PI) / 180,
+      -1);
+  let L2MaxEnds = Math.pow(
+      (Math.asin(L2WireOD / ((CoreOD + 2 * L1WireOD + L2WireOD) * Math.cos(L2Angle * Math.PI / 180))) * 180 / Math.PI) / 180,
+      -1);
+
+  let L1Coverage = L1CompNum / L1MaxEnds * 100;
+  let L2Coverage = L2CompNum / L2MaxEnds * 100;
+
+  let L1BS = L1CompBS * L1CompNum * Math.cos(L1Angle * Math.PI / 180);
+  let L2BS = L2CompBS * L2CompNum * Math.cos(L2Angle * Math.PI / 180);
+
+  let L1TB = L1BS * (((CoreOD + L1WireOD) / 2) * Math.sin(L1Angle * Math.PI / 180)) * 0.2;
+  let L2TB = L2BS * (((CoreOD + (2 * L1WireOD) + L2WireOD) / 2) * Math.sin(L2Angle * Math.PI / 180)) * 0.2;
+
+  let TB = L2TB / L1TB;
+  let TD = L2TB - L1TB;
+  let FullBS = (L1BS + L2BS) * (1 - SF / 100);
+
+  (document.getElementById('L1Coverage')).textContent = L1Coverage.toFixed(2) + "%";
+  (document.getElementById('L2Coverage')).textContent = L2Coverage.toFixed(2) + "%";
+  (document.getElementById('L1BS')).textContent = L1BS.toFixed(2) + " lb";
+  (document.getElementById('L2BS')).textContent = L2BS.toFixed(2) + " lb";
+  (document.getElementById('L1TB')).textContent = L1TB.toFixed(4) + " lb";
+  (document.getElementById('L2TB')).textContent = L2TB.toFixed(4) + " lb";
+  (document.getElementById('TB')).textContent = TB.toFixed(4);
+  (document.getElementById('TD')).textContent = TD.toFixed(4) + " lb";
+  (document.getElementById('FullBS')).textContent = FullBS.toFixed(2) + " lb";
+
+  const fullBSCell = document.getElementById('FullBS');
+  if (!isNaN(GoalBS)) {
+    if (FullBS < GoalBS) {
+      fullBSCell.style.backgroundColor = "lightcoral";
+    } else {
+      fullBSCell.style.backgroundColor = "lightgreen";
+    }
+  } else {
+    fullBSCell.style.backgroundColor = "transparent";
+  }
+}
+
+// ---------------- CALC 3: VOID FILL ----------------
+let selectedSG3 = null;
+
+function populatePressureExtrusionDropdown() {
+  populatePlasticDropdown({
+    dropdownId: 'dropdown3',
+    changeHandler: handlePressureMaterialChange,
+    autoUpdate: tryAutoPressureExtrusionUpdate,
+    extraOptions: [{ value: "1.20", text: "DPR 576" }]
+  });
+}
+
+function handlePressureMaterialChange() {
+  const dropdown = document.getElementById('dropdown3');
+  if (!dropdown) { selectedSG3 = null; return; }
+  const sgRaw = (dropdown.value || "").toString().trim();
+
+  const sliderContainer = document.getElementById('sgSliderContainer3');
+  const slider = document.getElementById('sgSlider3');
+  const matSGOutput = document.getElementById('matSG3');
+
+  if (!sgRaw) {
+    selectedSG3 = null;
+    if (sliderContainer) sliderContainer.style.display = 'none';
+    if (matSGOutput) { matSGOutput.textContent = ''; matSGOutput.style.backgroundColor = ""; }
+    return;
+  }
+
+  const normalized = sgRaw.replace(',', '.').trim();
+  if (normalized.includes('-')) {
+    const parts = normalized.split('-').map(s => parseFloat(s));
+    const min = parts[0], max = parts[1];
+    if (!isNaN(min) && !isNaN(max)) {
+      const mid = parseFloat(((min + max) / 2).toFixed(2));
+      if (slider) { slider.min = min; slider.max = max; slider.step = 0.01; slider.value = mid; }
+      selectedSG3 = mid;
+      if (matSGOutput) { matSGOutput.textContent = mid.toFixed(2); matSGOutput.style.backgroundColor = "#d3d3d3"; }
+      if (sliderContainer) sliderContainer.style.display = 'block';
+      if (slider) slider.oninput = function() {
+        selectedSG3 = parseFloat(this.value);
+        if (matSGOutput) matSGOutput.textContent = selectedSG3.toFixed(2);
+        tryAutoPressureExtrusionUpdate();
+      };
+      return;
+    }
+  }
+
+  const num = parseFloat(normalized);
+  selectedSG3 = isNaN(num) ? 1 : num;
+  if (sliderContainer) sliderContainer.style.display = 'none';
+  if (matSGOutput) { matSGOutput.textContent = selectedSG3.toFixed(2); matSGOutput.style.backgroundColor = ""; }
+}
+
+function myPressureExtrudeFunction() {
+  if (selectedSG3 === null) return;
+
+  const NumOfGroup3 = parseFloat(document.getElementById('NumOfGroup3')?.value);
+  const NumInGroup3 = parseFloat(document.getElementById('NumInGroup3')?.value);
+  const FOD = parseFloat(document.getElementById('FOD')?.value);
+  const fullAngle = parseFloat(document.getElementById('fullAngle')?.value);
+
+  // required comps
+  const C1OD = parseFloat(document.getElementById('C1OD')?.value);
+  const C1Num = parseFloat(document.getElementById('C1Num')?.value);
+  const C1Angle = parseFloat(document.getElementById('C1Angle')?.value);
+  const C2OD = parseFloat(document.getElementById('C2OD')?.value);
+  const C2Num = parseFloat(document.getElementById('C2Num')?.value);
+  const C2Angle = parseFloat(document.getElementById('C2Angle')?.value);
+  const C3OD = parseFloat(document.getElementById('C3OD')?.value) || 0;
+  const C3Num = parseFloat(document.getElementById('C3Num')?.value) || 0;
+  const C3Angle = parseFloat(document.getElementById('C3Angle')?.value) || 0;
+  const C4OD = parseFloat(document.getElementById('C4OD')?.value) || 0;
+  const C4Num = parseFloat(document.getElementById('C4Num')?.value) || 0;
+  const C4Angle = parseFloat(document.getElementById('C4Angle')?.value) || 0;
+
+  if ([NumOfGroup3, NumInGroup3, FOD, fullAngle, C1OD, C1Num, C1Angle, C2OD, C2Num, C2Angle].some(v => isNaN(v))) return;
+
+  const fullAngleRad = fullAngle * Math.PI / 180;
+  const C1AngleRad = C1Angle * Math.PI / 180;
+  const C2AngleRad = C2Angle * Math.PI / 180;
+  const C3AngleRad = C3Angle * Math.PI / 180;
+  const C4AngleRad = C4Angle * Math.PI / 180;
+
+  function safeDiv(num, denom) { return denom === 0 ? 0 : num / denom; }
+
+  const extrusionWeight = (
+    NumOfGroup3 * NumInGroup3 * 340.5 * selectedSG3 *
+    (
+      Math.pow(FOD, 2) -
+      safeDiv(Math.pow(C1OD, 2) * C1Num, Math.cos(C1AngleRad)) -
+      safeDiv(Math.pow(C2OD, 2) * C2Num, Math.cos(C2AngleRad)) -
+      safeDiv(Math.pow(C3OD, 2) * C3Num, Math.cos(C3AngleRad)) -
+      safeDiv(Math.pow(C4OD, 2) * C4Num, Math.cos(C4AngleRad))
+    )
+  ) / Math.cos(fullAngleRad);
+
+  let extrusionNomWall;
+  if (C1Num == 1) {
+    extrusionNomWall = (FOD - (C1OD + 2*C2OD + 2*C3OD + 2*C4OD)) / 2;
+  } else {
+    extrusionNomWall = (FOD - (2*C1OD + 2*C2OD + 2*C3OD + 2*C4OD)) / 2;
+  }
+
+  const wOut = document.getElementById('extrusionWeight3');
+  const nOut = document.getElementById('extrusionNomWall3');
+  if (wOut) wOut.textContent = extrusionWeight.toFixed(2);
+  if (nOut) nOut.textContent = extrusionNomWall.toFixed(3);
+}
+
+function allPressureExtrusionInputsFilled() {
+  return document.getElementById('dropdown3')?.value !== "" &&
+         selectedSG3 !== null &&
+         document.getElementById('NumOfGroup3')?.value !== "" &&
+         document.getElementById('NumInGroup3')?.value !== "" &&
+         document.getElementById('FOD')?.value !== "" &&
+         document.getElementById('fullAngle')?.value !== "" &&
+         document.getElementById('C1OD')?.value !== "" &&
+         document.getElementById('C1Num')?.value !== "" &&
+         document.getElementById('C1Angle')?.value !== "" &&
+         document.getElementById('C2OD')?.value !== "" &&
+         document.getElementById('C2Num')?.value !== "" &&
+         document.getElementById('C2Angle')?.value !== "";
+}
+
+function tryAutoPressureExtrusionUpdate() {
+  if (allPressureExtrusionInputsFilled()) myPressureExtrudeFunction();
+}
+
+// ---------------- CALC 4: BOUYANCY ----------------
+let selectedSG4 = null;
+
+function populateBouyancyDropdown() {
+  populatePlasticDropdown({
+    dropdownId: 'dropdown4',
+    changeHandler: handleBouyancyMaterialChange,
+    autoUpdate: tryAutoBouyancyUpdate,
+    defaultText: "TPE 5280/5490"
+  });
+}
+
+function handleBouyancyMaterialChange() {
+  const dropdown = document.getElementById('dropdown4');
+  if (!dropdown) { selectedSG4 = null; return; }
+  const sgRaw = (dropdown.value || "").toString().trim();
+
+  const sliderContainer = document.getElementById('sgSliderContainer4');
+  const slider = document.getElementById('sgSlider4');
+  const sliderValue = document.getElementById('sgSliderValue4');
+
+  if (!sgRaw) {
+    selectedSG4 = null;
+    if (sliderContainer) sliderContainer.style.display = 'none';
+    if (sliderValue) sliderValue.textContent = '';
+    return;
+  }
+
+  const normalized = sgRaw.replace(',', '.').trim();
+  if (normalized.includes('-')) {
+    const parts = normalized.split('-').map(s => parseFloat(s));
+    if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+      const mid = parseFloat(((parts[0] + parts[1]) / 2).toFixed(2));
+      if (slider) { slider.min = parts[0]; slider.max = parts[1]; slider.step = 0.01; slider.value = mid; }
+      selectedSG4 = mid;
+      if (sliderValue) sliderValue.textContent = mid.toFixed(2);
+      if (sliderContainer) sliderContainer.style.display = 'block';
+      if (slider) slider.oninput = function() {
+        selectedSG4 = parseFloat(this.value);
+        if (sliderValue) sliderValue.textContent = parseFloat(this.value).toFixed(2);
+        tryAutoBouyancyUpdate();
+      };
+      return;
+    }
+  }
+
+  const num = parseFloat(normalized);
+  selectedSG4 = isNaN(num) ? 1 : num;
+  if (sliderContainer) sliderContainer.style.display = 'none';
+  if (sliderValue) sliderValue.textContent = (typeof selectedSG4.toFixed === 'function') ? selectedSG4.toFixed(2) : String(selectedSG4);
+
+  tryAutoBouyancyUpdate();
+}
+
+function myBouyancyFunction() {
+  if (selectedSG4 === null) return;
+
+  const BCoreOD = parseFloat(document.getElementById('BCoreOD')?.value);
+  const BFinalOD = parseFloat(document.getElementById('BFinalOD')?.value);
+  const BCoreWeight = parseFloat(document.getElementById('BCoreWeight')?.value);
+
+  if ([BCoreOD, BFinalOD, BCoreWeight].some(v => isNaN(v))) return;
+
+  const BAirWeight = (Math.pow(BFinalOD, 2) - Math.pow(BCoreOD, 2)) * 340.5 * selectedSG4 + BCoreWeight;
+  const BSWWeight = BAirWeight - (Math.pow(BFinalOD ,2) * 340.5 * 1.025);
+  const BFWWeight = BAirWeight - (Math.pow(BFinalOD ,2) * 340.5);
+  const BDensity = BAirWeight / (Math.PI * Math.pow(BFinalOD/2 ,2)*12000);
+  const BSG = BDensity / 0.036127292000084;
+  const BSGSW = BDensity / 0.0369943287;
+
+  (document.getElementById('BAirWeight')).textContent = BAirWeight.toFixed(2);
+  (document.getElementById('BSWWeight')).textContent = BSWWeight.toFixed(2);
+  (document.getElementById('BFWWeight')).textContent = BFWWeight.toFixed(2);
+  (document.getElementById('BDensity')).textContent = BDensity.toFixed(5);
+  (document.getElementById('BSG')).textContent = BSG.toFixed(3);
+  (document.getElementById('BSGSW')).textContent = BSGSW.toFixed(3);
+}
+
+function allBouyancyInputsFilled() {
+  return document.getElementById('dropdown4')?.value !== "" &&
+         selectedSG4 !== null &&
+         document.getElementById('BCoreOD')?.value !== "" &&
+         document.getElementById('BFinalOD')?.value !== "" &&
+         document.getElementById('BCoreWeight')?.value !== "";
+}
+
+function tryAutoBouyancyUpdate() {
+  if (allBouyancyInputsFilled()) myBouyancyFunction();
+}
+
+/*BOUYANCE 2*/
+let selectedSG42 = null;
+
+function populateBouyancyDropdown2() {
+  populatePlasticDropdown({
+    dropdownId: 'dropdown42',
+    changeHandler: handleBouyancyMaterialChange2,
+    autoUpdate: tryAutoBouyancyUpdate2,
+    defaultText: "TPE 5280/5490"
+  });
+}
+
+function handleBouyancyMaterialChange2() {
+  const dropdown = document.getElementById('dropdown42');
+  if (!dropdown) { selectedSG42 = null; return; }
+  const sgRaw = (dropdown.value || "").toString().trim();
+
+  const sliderContainer = document.getElementById('sgSliderContainer42');
+  const slider = document.getElementById('sgSlider42');
+  const sliderValue = document.getElementById('sgSliderValue42');
+
+  if (!sgRaw) {
+    selectedSG42 = null;
+    if (sliderContainer) sliderContainer.style.display = 'none';
+    if (sliderValue) sliderValue.textContent = '';
+    return;
+  }
+
+  const normalized = sgRaw.replace(',', '.').trim();
+  if (normalized.includes('-')) {
+    const parts = normalized.split('-').map(s => parseFloat(s));
+    if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+      const mid = parseFloat(((parts[0] + parts[1]) / 2).toFixed(2));
+      if (slider) { slider.min = parts[0]; slider.max = parts[1]; slider.step = 0.01; slider.value = mid; }
+      selectedSG42 = mid;
+      if (sliderValue) sliderValue.textContent = mid.toFixed(2);
+      if (sliderContainer) sliderContainer.style.display = 'block';
+      if (slider) slider.oninput = function() {
+        selectedSG42 = parseFloat(this.value);
+        if (sliderValue) sliderValue.textContent = parseFloat(this.value).toFixed(2);
+        tryAutoBouyancyUpdate2();
+      };
+      return;
+    }
+  }
+
+  const num = parseFloat(normalized);
+  selectedSG42 = isNaN(num) ? 1 : num;
+  if (sliderContainer) sliderContainer.style.display = 'none';
+  if (sliderValue) sliderValue.textContent = (typeof selectedSG42.toFixed === 'function') ? selectedSG42.toFixed(2) : String(selectedSG42);
+
+  tryAutoBouyancyUpdate2();
+}
+
+function myBouyancyFunction2() {
+  if (selectedSG42 === null) return;
+
+  const BCoreOD2 = parseFloat(document.getElementById('BCoreOD2')?.value);
+  const BCoreWeight2 = parseFloat(document.getElementById('BCoreWeight2')?.value);
+  const BDesiredWeight2 = parseFloat(document.getElementById('BDesiredWeight2')?.value);
+
+  if ([BCoreOD2, BCoreWeight2, BDesiredWeight2].some(v => isNaN(v))) return;
+
+  const BFinalOD2 = Math.sqrt(
+    (BDesiredWeight2 - BCoreWeight2 + 340.5 * selectedSG42 * Math.pow(BCoreOD2, 2))
+    / (340.5 * (selectedSG42 - 1.025)));
+  const BAirWeight2 = (Math.pow(BFinalOD2, 2) - Math.pow(BCoreOD2, 2)) * 340.5 * selectedSG42 + BCoreWeight2;
+  const BFWWeight2 = BAirWeight2 - (Math.pow(BFinalOD2 ,2) * 340.5);
+  const BDensity2 = BAirWeight2 / (Math.PI * Math.pow(BFinalOD2/2 ,2)*12000);
+  const BSG2 = BDensity2 / 0.036127292000084;
+  const BSGSW2 = BDensity2 / 0.0369943287;
+
+  (document.getElementById('BFinalOD2')).textContent = BFinalOD2.toFixed(2);
+  (document.getElementById('BAirWeight2')).textContent = BAirWeight2.toFixed(2);
+  (document.getElementById('BFWWeight2')).textContent = BFWWeight2.toFixed(2);
+  (document.getElementById('BDensity2')).textContent = BDensity2.toFixed(5);
+  (document.getElementById('BSG2')).textContent = BSG2.toFixed(3);
+  (document.getElementById('BSGSW2')).textContent = BSGSW2.toFixed(3);
+}
+
+function allBouyancyInputsFilled2() {
+  return document.getElementById('dropdown42')?.value !== "" &&
+         selectedSG42 !== null &&
+         document.getElementById('BCoreOD2')?.value !== "" &&
+         document.getElementById('BCoreWeight2')?.value !== "" &&
+         document.getElementById('BDesiredWeight2')?.value !== "";
+}
+
+function tryAutoBouyancyUpdate2() {
+  if (allBouyancyInputsFilled2()) myBouyancyFunction2();
+}
+
+/* ---------------- CALC 5: CONDUCTOR ---------------- */
+
+const strandFactorMap = {
+  1:   1.000,
+  7:   0.939,
+  19:  0.970,
+  37:  0.980,
+  61:  0.985,
+  91:  0.988
+};
+
+let condOD = null, condDCR = null, condWeight = null;
+let selectedPlasticSG = null, selectedPlasticE = null;
+
+/* Populate conductor dropdown */
+function populateConductorDropdown() {
+  const dropdown = document.getElementById("conductorDropdown");
+  if (!dropdown) return;
+
+  dropdown.innerHTML = `<option value="">-- Select an option --</option>`;
+  (conductorData || []).forEach((row, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = row.Material ?? row.Conductor ?? `Conductor ${idx}`;
+    dropdown.appendChild(opt);
+  });
+
+  dropdown.addEventListener("change", () => {
+    const idx = dropdown.value;
+    if (idx === "") {
+      condOD = condDCR = condWeight = null;
+      tryAutoConductorUpdate();
+      return;
+    }
+    const row = conductorData[idx];
+    condOD     = parseFloat(row?.CondOD) || null;
+    condDCR    = parseFloat(row?.DCResistance) || parseFloat(row?.DCR) || null;
+    condWeight = parseFloat(row?.Weight) || null;
+    tryAutoConductorUpdate();
+  });
+}
+
+/* Populate plastics dropdown */
+function populateCondPlasticDropdown() {
+  const dropdown = document.getElementById("condPlasticDropdown");
+  if (!dropdown) return;
+
+  dropdown.innerHTML = `<option value="">-- Select an option --</option>`;
+  (condPlasticData || []).forEach((row, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = row[plasticCol1] ?? `Material ${idx}`;
+    dropdown.appendChild(opt);
+  });
+
+  dropdown.addEventListener("change", () => {
+    const idx = dropdown.value;
+    if (idx === "") {
+      selectedPlasticSG = selectedPlasticE = null;
+      tryAutoConductorUpdate();
+      return;
+    }
+    const row = condPlasticData[idx];
+    selectedPlasticSG = parseFloat(row?.[plasticCol2]) || null;
+    selectedPlasticE  = parseFloat(row?.[plasticColE]) || null;
+    tryAutoConductorUpdate();
+  });
+}
+
+/* ---------- First Calculation (Conductor-only) ---------- */
+function myConductorFunction() {
+  const condVolt       = parseFloat(document.getElementById('condVolt')?.value) || 0;
+  const condNumOfGroup = parseFloat(document.getElementById('condNumOfGroup')?.value) || 1;
+  const condNumInGroup = parseFloat(document.getElementById('condNumInGroup')?.value) || 1;
+  const condNomWall    = parseFloat(document.getElementById('condNomWall')?.value);
+  const condAngle1     = parseFloat(document.getElementById('condAngle1')?.value) || 0;
+  const condAngle2     = parseFloat(document.getElementById('condAngle2')?.value) || 0;
+
+  if (condOD === null || condDCR === null || condWeight === null) return;
+  if (isNaN(condNomWall)) return;
+
+  const condFullOD   = condOD + 2 * condNomWall;
+  const condVoltStress = (condOD !== 0 && condFullOD > condOD)
+    ? (2 * condVolt) / (condOD * 1000 * Math.log(condFullOD / condOD))
+    : NaN;
+
+  const condAngleRad1 = condAngle1 * Math.PI / 180;
+  const condAngleRad2 = condAngle2 * Math.PI / 180;
+
+  let condResist = condDCR / (Math.cos(condAngleRad1) || 1) / (Math.cos(condAngleRad2) || 1);
+  if (condAngle1 !== 0) condResist *= 1.05;
+  if (condAngle2 !== 0) condResist *= 1.05;
+
+  const totalWeight = condNumOfGroup * condNumInGroup * condWeight / (Math.cos(condAngleRad1) || 1) / (Math.cos(condAngleRad2) || 1);
+
+  document.getElementById('condVoltStress').textContent = Number.isFinite(condVoltStress) ? condVoltStress.toFixed(2) : '';
+  document.getElementById('condResist').textContent     = Number.isFinite(condResist) ? condResist.toFixed(2) : '';
+  document.getElementById('condWeight').textContent     = Number.isFinite(totalWeight) ? totalWeight.toFixed(2) : '';
+  document.getElementById('condFullOD').textContent     = Number.isFinite(condFullOD) ? condFullOD.toFixed(4) : '';
+}
+
+/* ---------- Second Calculation (Conductor + Plastic) ---------- */
+function myConductorPlasticFunction() {
+  const condNomWall = parseFloat(document.getElementById("condNomWall")?.value);
+  const condDropdown = document.getElementById("conductorDropdown");
+
+  if (!condDropdown || condDropdown.value === "" || isNaN(condNomWall) || condOD == null || !isFinite(selectedPlasticE)) {
+    ["condUnShieldedImp","condUnShieldedCap","condShieldedImp","condShieldedCap"].forEach(id => {
+      document.getElementById(id).textContent = "N/A";
+    });
+    return;
+  }
+
+  let selectedText = (conductorData?.[condDropdown.value]?.Material || conductorData?.[condDropdown.value]?.Conductor || "").toString();
+  if (!selectedText) {
+    selectedText = condDropdown.options[condDropdown.selectedIndex]?.text || "";
+  }
+
+  const m = selectedText.match(/(\d+)\s*Strand/i);
+  const condStrandNum = m ? parseInt(m[1], 10) : null;
+
+  const factor = strandFactorMap[condStrandNum] ?? null;
+  if (factor === null || selectedPlasticE === null) {
+    ["condUnShieldedImp","condUnShieldedCap","condShieldedImp","condShieldedCap"].forEach(id => {
+      document.getElementById(id).textContent = "N/A";
+    });
+    return;
+  }
+
+  const condFullOD = condOD + 2 * condNomWall;
+
+  const condUnShieldedCap = (2.2 * selectedPlasticE) / Math.log10(1.2 * condFullOD / (factor * condOD));
+  const condUnShieldedImp = 1016 * Math.sqrt(selectedPlasticE) / condUnShieldedCap;
+
+  const condShieldedImp = (276 / Math.sqrt(selectedPlasticE)) * Math.log10((1.2 * condFullOD)/(factor * condOD));
+  const condShieldedCap = condUnShieldedCap / 2.2 * 3.7;
+
+  document.getElementById("condUnShieldedImp").textContent = condUnShieldedImp.toFixed(2);
+  document.getElementById("condUnShieldedCap").textContent = condUnShieldedCap.toFixed(2);
+  document.getElementById("condShieldedImp").textContent   = condShieldedImp.toFixed(2);
+  document.getElementById("condShieldedCap").textContent   = condShieldedCap.toFixed(2);
+}
+
+/* ---------- Auto-update logic ---------- */
+function tryAutoConductorUpdate() {
+  const conductorSelected = document.getElementById("conductorDropdown")?.value !== "";
+  const plasticSelected   = document.getElementById("condPlasticDropdown")?.value !== "";
+  const hasWall           = document.getElementById("condNomWall")?.value !== "";
+
+  if (conductorSelected && condOD !== null && condDCR !== null && condWeight !== null && hasWall) {
+    myConductorFunction();
+    if (plasticSelected) {
+      myConductorPlasticFunction();
+    }
+  }
+}
+
+["condVolt","condNumOfGroup","condNumInGroup","condNomWall","condAngle1","condAngle2"].forEach(id => {
+  document.getElementById(id)?.addEventListener("input", tryAutoConductorUpdate);
+});
+
+/* ---------------- CALC 6: BRAID ---------------- */
+
+// Dropdown elements
+const braidMatDropdown  = document.getElementById("braidMatDropdown");   // top-level
+const braidMat2Dropdown = document.getElementById("braidMat2Dropdown");  // from braidData
+const braidTypeDropdown = document.getElementById("braidTypeDropdown");  // from braidTypeArray
+const braidStrandOD     = document.getElementById("braidStrandOD");      // output for wireOD
+
+// Global vars to hold selected braid properties
+let selectedWireOD = null;
+let selectedStrengthEnd = null;
+let selectedBraidSG = null;
+let selectedBraidTypeNum = null;
+let selectedBraidWeight = null;
+
+// Fill first dropdown
+braidMatDropdown.innerHTML = `
+  <option value="">-- Select Material --</option>
+  <option value="Copper">Copper</option>
+  <option value="Textile">Textile</option>
+`;
+
+// Reset helper
+function resetDropdown(dropdown, placeholder) {
+  dropdown.innerHTML = `<option value="">${placeholder}</option>`;
+
+  // Clear strand OD
+  braidStrandOD.textContent = "";
+
+  // Clear outputs
+  document.getElementById('braidAngle').textContent   = "";
+  document.getElementById('braidWeight').textContent  = "";
+  document.getElementById('braidCoverage').textContent= "";
+  document.getElementById('braidLL').textContent      = "";
+  document.getElementById('braidWL').textContent      = "";
+  document.getElementById('braidBS').textContent      = "";
+  document.getElementById('braidDCR').textContent     = "";
+  document.getElementById('braidFullOD').textContent  = "";
+}
+
+// When first dropdown changes → populate 2nd and 3rd
+braidMatDropdown.addEventListener("change", () => {
+  const selectedMat = braidMatDropdown.value;
+
+  resetDropdown(braidMat2Dropdown, "-- Select Material --");
+  resetDropdown(braidTypeDropdown, "-- Select Braider --");
+
+  if (selectedMat) {
+    // Populate 2nd dropdown (from braidData, with extra props)
+    braidData
+      .filter(item => item.type === selectedMat)
+      .forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.name;
+        opt.textContent = item.name;
+
+        // Store extra props as dataset
+        opt.dataset.strengthEnd = item.strengthEnd;
+        opt.dataset.wireOD = item.wireOD;
+        opt.dataset.sg = item.sg;
+        opt.dataset.weight = item.weight;
+
+        braidMat2Dropdown.appendChild(opt);
+      });
+
+    // Populate 3rd dropdown (from braidTypeArray)
+    braidTypeArray
+      .filter(item => item.includes(selectedMat))
+      .forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        braidTypeDropdown.appendChild(opt);
+      });
+  }
+});
+
+// When braidMat2Dropdown changes → update braidStrandOD and cache props
+braidMat2Dropdown.addEventListener("change", () => {
+  const selectedOpt = braidMat2Dropdown.options[braidMat2Dropdown.selectedIndex];
+  if (selectedOpt && selectedOpt.value) {
+    selectedWireOD = parseFloat(selectedOpt.dataset.wireOD) || null;
+    selectedStrengthEnd = parseFloat(selectedOpt.dataset.strengthEnd) || null;
+    selectedBraidSG = parseFloat(selectedOpt.dataset.sg) || null;
+    selectedBraidWeight = parseFloat(selectedOpt.dataset.weight) || null;
+
+    // Show wireOD in the output element
+    braidStrandOD.textContent = selectedWireOD ?? "";
+  } else {
+    selectedWireOD = selectedStrengthEnd = selectedBraidSG = selectedBraidWeight = null;
+    braidStrandOD.textContent = "";
+  }
+
+  myBraidFunction(); // auto-run
+});
+
+// When braidTypeDropdown changes → cache the number part (first 2 chars)
+braidTypeDropdown.addEventListener("change", () => {
+  const selectedVal = braidTypeDropdown.value;
+  if (selectedVal) {
+    selectedBraidTypeNum = parseInt(selectedVal.substring(0, 2), 10) || null;
+  } else {
+    selectedBraidTypeNum = null;
+  }
+
+  myBraidFunction(); // auto-run
+});
+
+function myBraidFunction() {
+  // Parse input values as numbers
+  const braidCoreOD = parseFloat(document.getElementById('braidCoreOD').value) || 0;
+  const braidNumEnds = parseInt(document.getElementById('braidNumEnds').value, 10) || 0;
+  const braidPPI = parseFloat(document.getElementById('braidPPI').value) || 0;
+
+  // Only run if all inputs + selections exist
+  if (!braidCoreOD || !braidNumEnds || !braidPPI || !selectedWireOD || !selectedBraidTypeNum) {
+    return;
+  }
+
+  // --- Braid angle (radians) ---
+  const braidAngleRad = Math.atan(
+    (2 * Math.PI * (braidCoreOD + (selectedWireOD * 2)) * braidPPI) /
+    (selectedBraidTypeNum || 1) // avoid div by 0
+  );
+
+  let braidWeight, braidCoverage, braidFullOD, braidBS, braidWL, braidDCR;
+
+  if (braidMatDropdown.value === "Copper") {
+    // ---------------- COPPER ----------------
+    braidWeight =
+      (Math.pow(selectedWireOD, 2) * 340.5 * selectedBraidSG * selectedBraidTypeNum * braidNumEnds) /
+      Math.cos(braidAngleRad);
+
+    const braidCovVar = (selectedWireOD * braidNumEnds * braidPPI) / Math.sin(braidAngleRad || 1);
+    braidCoverage = ((braidCovVar * 2) - Math.pow(braidCovVar, 2)) * 100;
+
+    braidFullOD = braidCoreOD + 4 * selectedWireOD;
+
+    braidDCR =
+      ((10.371 * 1.02) / (Math.pow(selectedWireOD, 2) * 1000)) /
+      (braidNumEnds * selectedBraidTypeNum) /
+      Math.cos(braidAngleRad) *
+      1.05;
+
+    braidBS = "N/A";
+    braidWL = "N/A";
+
+  } else if (braidMatDropdown.value === "Textile") {
+    // ---------------- TEXTILES ----------------
+    braidWeight =
+      (selectedBraidTypeNum * braidNumEnds / Math.cos(braidAngleRad)) *
+      selectedBraidWeight;
+
+    const braidCovVar = (selectedWireOD * braidNumEnds * braidPPI) / Math.sin(braidAngleRad || 1);
+    braidCoverage = ((braidCovVar * 2) - Math.pow(braidCovVar, 2)) * 100;
+
+    // --- Full OD rules ---
+    if (
+      braidMat2Dropdown.value === "Kevlar 49-1420-978" ||
+      braidMat2Dropdown.value === "Vectran" ||
+      braidMat2Dropdown.value === "Kevlar - K29" ||
+      braidMat2Dropdown.value === "Zylon"
+    ) {
+      braidFullOD = Math.sqrt(
+        Math.pow(braidCoreOD, 2) +
+        (Math.pow(0.018, 2) * selectedBraidTypeNum * braidNumEnds) / Math.cos(braidAngleRad)
+      );
+    } else if (braidMat2Dropdown.value === "Dacron 330") {
+      braidFullOD = braidCoreOD + (4 * 0.02);
+    } else if (braidMat2Dropdown.value === "Dacron 1324") {
+      braidFullOD = braidCoreOD + 0.02;
+    } else {
+      braidFullOD = braidCoreOD + 4 * selectedWireOD; // fallback
+    }
+
+    // --- DCR ---
+    braidDCR = "N/A";
+
+    // --- Break strength ---
+    if (!selectedStrengthEnd || selectedStrengthEnd === 0) {
+      braidBS = "N/A";
+    } else {
+      braidBS = selectedBraidTypeNum * braidNumEnds * selectedStrengthEnd * Math.cos(braidAngleRad);
+    }
+
+    // --- Working load (depends on Break Strength) ---
+    if (braidBS === "N/A") {
+      braidWL = "N/A";
+    } else if (braidMat2Dropdown.value === "Kevlar 49-1420-978") {
+      braidWL = braidBS / 5;
+    } else if (braidMat2Dropdown.value === "Kevlar - K29") {
+      braidWL = braidBS / 7.5;
+    } else if (braidMat2Dropdown.value === "Zylon") {
+      braidWL = braidBS / 5;
+    } else {
+      braidWL = braidBS / 5; // default for other textiles
+    }
+  }
+
+  // --- Length (LL) ---
+  const braidLL =
+    ((braidCoreOD + (4 * selectedWireOD) / 2) * Math.PI) /
+    Math.tan(braidAngleRad || 1);
+
+  // --- Output ---
+  document.getElementById('braidAngle').textContent = (braidAngleRad * 180 / Math.PI).toFixed(2) + "°";
+  document.getElementById('braidWeight').textContent = isFinite(braidWeight) ? braidWeight.toFixed(2) : "N/A";
+  document.getElementById('braidCoverage').textContent = isFinite(braidCoverage) ? braidCoverage.toFixed(2) + "%" : "N/A";
+  document.getElementById('braidLL').textContent = isFinite(braidLL) ? braidLL.toFixed(0) : "N/A";
+  document.getElementById('braidWL').textContent = typeof braidWL === "number" ? braidWL.toFixed(2) : braidWL;
+  document.getElementById('braidBS').textContent = typeof braidBS === "number" ? braidBS.toFixed(2) : braidBS;
+  document.getElementById('braidDCR').textContent = typeof braidDCR === "number" ? braidDCR.toFixed(3) : braidDCR;
+  document.getElementById('braidFullOD').textContent = isFinite(braidFullOD) ? braidFullOD.toFixed(3) : "N/A";
+}
+
+// Auto-calc on input fields too
+["braidCoreOD", "braidNumEnds", "braidPPI"].forEach(id => {
+  document.getElementById(id).addEventListener("input", myBraidFunction);
+});
+
+/* ---------------- CALC 14: REELS ---------------- */
+let reelCableOD;
+
+function allCustomReelInputsFilled() {
+  return document.getElementById('reelCableOD')?.value !== "" &&
+         document.getElementById('reelClearance')?.value !== "" &&
+         document.getElementById('reelFlange')?.value !== "" &&
+         document.getElementById('reelWidth')?.value !== "" &&
+         document.getElementById('reelDrum')?.value !== "" &&
+         document.getElementById('reelMinBend')?.value !== "";
+}
+
+function tryAutoCustomReelUpdate() {
+  if (allCustomReelInputsFilled()) myCustomReelFunction();
+}
+
+function myCustomReelFunction() {
+  reelCableOD   = parseFloat(document.getElementById('reelCableOD').value);
+  const reelClearance = parseFloat(document.getElementById('reelClearance').value);
+  const reelFlange    = parseFloat(document.getElementById('reelFlange').value);
+  const reelWidth     = parseFloat(document.getElementById('reelWidth').value);
+  const reelDrum      = parseFloat(document.getElementById('reelDrum').value);
+  const reelMinBend   = parseFloat(document.getElementById('reelMinBend').value);
+
+  if ([reelCableOD, reelClearance, reelFlange, reelWidth, reelDrum, reelMinBend].some(v => isNaN(v))) return;
+
+  const reelCustom = 0.2618 * (
+    (reelDrum + (((reelFlange - reelDrum) / 2) - reelClearance)) *
+    Math.trunc((((reelFlange - reelDrum) / 2) - reelClearance) / reelCableOD) *
+    Math.trunc(reelWidth / reelCableOD)
+  );
+  
+  document.getElementById('reelCustom').textContent = reelCustom.toFixed(0);
+}
+
+function allReelInputsFilled() {
+  return document.getElementById('reelCableOD')?.value !== "";
+}
+
+function tryAutoReelUpdate() {
+  if (allReelInputsFilled()) myReelFunction();
+}
+  
+function myReelFunction() {
+  reelCableOD   = parseFloat(document.getElementById('reelCableOD').value);
+
+  if ([reelCableOD].some(v => isNaN(v))) return;
+  
+  const r14x10x6 = 0.2618 * ((6 + (((14 - 6) / 2) - .5)) * Math.trunc((((14 - 6) / 2) - .5) / reelCableOD) * Math.trunc(10 / reelCableOD));
+  
+  const r16x12x8 = 0.2618 * ((8 + (((16 - 8) / 2) - 1)) * Math.trunc((((16 - 8) / 2) - 1) / reelCableOD) * Math.trunc(12 / reelCableOD));
+  
+  const r22x12x10 = 0.2618 * ((10 + (((22 - 10) / 2) - 1)) * Math.trunc((((22 - 10) / 2) - 1) / reelCableOD) * Math.trunc(12 / reelCableOD));
+  
+  const r24x12x12 = 0.2618 * ((12 + (((24 - 12) / 2) - 1)) * Math.trunc((((24 - 12) / 2) - 1) / reelCableOD) * Math.trunc(12 / reelCableOD));
+  
+  const r32x24x16 = 0.2618 * ((16 + (((32 - 16) / 2) - 1.5)) * Math.trunc((((32 - 16) / 2) - 1.5) / reelCableOD) * Math.trunc(24 / reelCableOD));
+  
+  const r36x24x18 = 0.2618 * ((18 + (((36 - 18) / 2) - 1.75)) * Math.trunc((((36 - 18) / 2) - 1.75) / reelCableOD) * Math.trunc(24 / reelCableOD));
+   
+  const r36x16x20 = 0.2618 * ((20 + (((36 - 20) / 2) - 1.75)) * Math.trunc((((36 - 20) / 2) - 1.75) / reelCableOD) * Math.trunc(16 / reelCableOD));
+   
+  const r48x24x24 = 0.2618 * ((24 + (((48 - 24) / 2) - 2.5)) * Math.trunc((((48 - 24) / 2) - 2.5) / reelCableOD) * Math.trunc(24 / reelCableOD));
+  
+  const r50x32x32 = 0.2618 * ((32 + (((50 - 32) / 2) - 3.5)) * Math.trunc((((50 - 32) / 2) - 3.5) / reelCableOD) * Math.trunc(32 / reelCableOD));
+  
+  document.getElementById('r14x10x6').textContent = r14x10x6.toFixed(0);
+  document.getElementById('r16x12x8').textContent = r16x12x8.toFixed(0);
+  document.getElementById('r22x12x10').textContent = r22x12x10.toFixed(0);
+  document.getElementById('r24x12x12').textContent = r24x12x12.toFixed(0);
+  document.getElementById('r32x24x16').textContent = r32x24x16.toFixed(0);
+  document.getElementById('r36x24x18').textContent = r36x24x18.toFixed(0);
+  document.getElementById('r36x16x20').textContent = r36x16x20.toFixed(0);
+  document.getElementById('r48x24x24').textContent = r48x24x24.toFixed(0);
+  document.getElementById('r50x32x32').textContent = r50x32x32.toFixed(0);
+}
+
+</script>
+<script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js');
+    });
+  }
+</script>
+</body>
+</html>
